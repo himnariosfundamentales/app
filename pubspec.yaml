@@ -68,6 +68,10 @@ flutter:
     - assets/himnarios/navidenno_clave_do/
     - assets/himnarios/selectas/
     - assets/himnarios/majestuoso/
+    - assets/himnarios/majestuoso_sib/
+    - assets/himnarios/majestuoso_fa/
+    - assets/himnarios/majestuoso_mib/
+    - assets/himnarios/majestuoso_clave_do/
     - assets/himnarios/gracia/
     - assets/himnarios/celebremos/
     - assets/himnarios/bautista/

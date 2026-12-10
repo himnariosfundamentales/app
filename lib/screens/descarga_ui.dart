@@ -39,7 +39,7 @@ class DescargaUi {
     final DialogoProgreso progreso = DialogoProgreso.abrir(
       context,
       (context) => AlertDialog(
-        title: Text('Descargando ${himnario.nombre}'),
+        title: Text('Descargando ${himnario.nombreConAfinacion}'),
         content: ValueListenableBuilder<(int, int)>(
           valueListenable: avance,
           builder: (context, valor, _) {
@@ -99,7 +99,7 @@ class DescargaUi {
       SnackBar(
         content: Text(
           fallidas == 0
-              ? '${himnario.nombre} quedó descargado: ya funciona sin internet.'
+              ? '${himnario.nombreConAfinacion} quedó descargado: ya funciona sin internet.'
               : 'No se pudieron descargar $fallidas hojas. Revisa tu conexión e '
                     'inténtalo de nuevo.',
         ),

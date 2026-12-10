@@ -33,13 +33,8 @@ class TerminosUi {
     ),
   ];
 
-  /// Muestra los términos de [himnario]. Devuelve true si se aceptan con
-  /// [accion] ("Descargar" o "Restaurar").
-  static Future<bool> pedir(
-    BuildContext context,
-    Himnario himnario, {
-    String accion = 'Descargar',
-  }) async {
+  /// Muestra los términos de [himnario]. Devuelve true si se aceptan.
+  static Future<bool> pedir(BuildContext context, Himnario himnario) async {
     bool completo = false;
     final bool? aceptados = await showDialog<bool>(
       context: context,
@@ -59,7 +54,7 @@ class TerminosUi {
                 ),
               ),
               const SizedBox(height: 8),
-              Text('Al ${accion.toLowerCase()} este himnario, declaro que:'),
+              const Text('Al descargar este himnario, declaro que:'),
               const SizedBox(height: 8),
               for (final String punto in _resumen)
                 Padding(
@@ -114,7 +109,7 @@ class TerminosUi {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(accion),
+              child: const Text('Descargar'),
             ),
           ],
         ),

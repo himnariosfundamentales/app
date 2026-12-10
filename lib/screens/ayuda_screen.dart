@@ -31,10 +31,10 @@ class AyudaScreen extends StatelessWidget {
                     ),
                     _Punto('El Himnario Ministerio Musical viene incluido.'),
                     _Punto(
-                      'El Himnario Navideño Bautista y sus versiones para trompeta (Himnario Navideño Bautista Si♭), para corno (Himnario Navideño Bautista Fa), para clarinete contrabajo (Himnario Navideño Bautista Mi♭) y para viola (Himnario Navideño Bautista Clave de Do), y Partituras Selectas, se descargan con su botón "Descargar" y no piden términos de uso.',
+                      'El Himnario Navideño Bautista, en Do y en sus versiones para trompeta (Si♭), corno (Fa), clarinete contrabajo (Mi♭) y viola (Clave de Do), y el Himnario Partituras Selectas se descargan con su botón "Descargar" y no piden términos de uso.',
                     ),
                     _Punto(
-                      'Los demás (Himnos Majestuosos, Himnos de Gracia, Celebremos su Gloria, Himnario Bautista, El Nuevo Himnario Popular) se descargan con su botón "Descargar". Antes se muestran los términos de uso: descárgalos solo si tienes ese himnario en físico.',
+                      'Los demás (Himnario Majestuoso, también para trompeta, corno, clarinete contrabajo y viola del 1 al 200; Himnario de Gracia, Himnario Celebremos su Gloria, Himnario Bautista, Himnario Popular) se descargan con su botón "Descargar". Antes se muestran los términos de uso: descárgalos solo si tienes ese himnario en físico.',
                     ),
                     _Subtitulo('Do, Si♭, Fa, Mi♭ y Clave de Do'),
                     _Punto(
@@ -48,7 +48,7 @@ class AyudaScreen extends StatelessWidget {
                       'El buscador de la pantalla principal busca por título en todos los himnarios de la afinación elegida.',
                     ),
                     _Punto(
-                      'Por número: 11 busca el himno 11 en todos ellos. Con letra busca solo en uno: N11 es el del Himnario Navideño Bautista, S11 el de Partituras Selectas, M11 el de Himnos Majestuosos, G11 el de Himnos de Gracia, C11 el de Celebremos su Gloria, B11 el del Himnario Bautista y P11 el de El Nuevo Himnario Popular. En Si♭, T11 es el del Himnario Navideño Bautista Si♭; en Fa, F11 el del Himnario Navideño Bautista Fa; en Mi♭, E11 el del Himnario Navideño Bautista Mi♭, y en Clave de Do, V11 el del Himnario Navideño Bautista Clave de Do.',
+                      'Por número: 11 busca el himno 11 en todos ellos. Con letra busca solo en uno: N11 es el del Himnario Navideño Bautista, S11 el del Himnario Partituras Selectas, M11 el del Himnario Majestuoso, G11 el del Himnario de Gracia, C11 el del Himnario Celebremos su Gloria, B11 el del Himnario Bautista y P11 el del Himnario Popular. En Si♭, Fa, Mi♭ y Clave de Do, N11 es el del Himnario Navideño Bautista y M11 el del Himnario Majestuoso de esa afinación.',
                     ),
                     _Punto(
                       'Si eliges un himno de un himnario que no has descargado, primero te ofrece descargarlo.',
@@ -93,36 +93,6 @@ class AyudaScreen extends StatelessWidget {
                   ],
                 ),
                 _Seccion(
-                  icono: Icons.save_alt,
-                  titulo: 'Respaldo de los himnarios',
-                  contenido: [
-                    _Subtitulo('Guardar respaldo'),
-                    _Punto(
-                      'Crea un archivo con todos los himnarios descargados (himnarios-fecha.zip; con los doce himnarios pesa cerca de 300 MB) sin usar internet.',
-                    ),
-                    _Punto(
-                      'En Android queda en la carpeta Descargas; en iPad eliges dónde guardarlo, por ejemplo en Archivos.',
-                    ),
-                    _Punto(
-                      'Ese archivo queda fuera del navegador: aunque se borren sus datos, el respaldo sigue ahí.',
-                    ),
-                    _Subtitulo('Restaurar desde archivo'),
-                    _Punto(
-                      'Vuelve a cargar los himnos desde el respaldo, sin internet, para usarlos sin conexión.',
-                    ),
-                    _Subtitulo('¿Cuándo sirve?'),
-                    _Punto(
-                      'Si se borraron los datos del navegador y estás donde no hay internet.',
-                    ),
-                    _Punto(
-                      'Para pasar los himnarios a otra tablet sin gastar datos: copia el archivo por cable, Bluetooth o Drive y restáuralo allá.',
-                    ),
-                    _Punto(
-                      'Si el respaldo es viejo no pasa nada: con internet se bajan solo las hojas que cambiaron.',
-                    ),
-                  ],
-                ),
-                _Seccion(
                   icono: Icons.keyboard,
                   titulo: 'Pedal para pasar páginas',
                   contenido: [
@@ -163,7 +133,7 @@ class AyudaScreen extends StatelessWidget {
                   contenido: [
                     _Subtitulo('Descargar un himnario'),
                     _Punto(
-                      '"Descargar" guarda el himnario en el dispositivo (Ministerio Musical cerca de 29 MB, Himnario Navideño Bautista 5 MB, Partituras Selectas menos de 1 MB, Himnos Majestuosos 72 MB, Himnos de Gracia 18 MB, Celebremos su Gloria 69 MB, Himnario Bautista 58 MB, El Nuevo Himnario Popular 46 MB, Himnario Navideño Bautista Si♭ 5 MB, Himnario Navideño Bautista Fa 5 MB, Himnario Navideño Bautista Mi♭ 5 MB, Himnario Navideño Bautista Clave de Do 5 MB; mejor con Wi-Fi). Después funciona sin internet.',
+                      '"Descargar" guarda el himnario en el dispositivo (Himnario Ministerio Musical cerca de 29 MB, Himnario Navideño Bautista 5 MB en cada afinación, Himnario Partituras Selectas menos de 1 MB, Himnario Majestuoso 66 MB y cerca de 17 MB en cada afinación de los instrumentos, Himnario de Gracia 18 MB, Himnario Celebremos su Gloria 69 MB, Himnario Bautista 58 MB, Himnario Popular 46 MB; mejor con Wi-Fi). Después funciona sin internet.',
                     ),
                     _Subtitulo(
                       'Verificar descargas (menú ⋮ de la pantalla principal)',
@@ -200,7 +170,7 @@ class AyudaScreen extends StatelessWidget {
                       'Dentro de cada himnario busca por número o por título (no importan los acentos) y ordena la lista por número o por nombre.',
                     ),
                     _Punto(
-                      'Ese buscador también encuentra los himnos de los otros himnarios de la misma afinación (Do, Si♭, Fa, Mi♭ o Clave de Do), después de los del himnario en que estás. Un número solo busca en todos ellos; con letra (N11, M11, G11, C11, B11, P11 o, en Si♭, T11; en Fa, F11; en Mi♭, E11, y en Clave de Do, V11), solo en ese himnario.',
+                      'Ese buscador también encuentra los himnos de los otros himnarios de la misma afinación (Do, Si♭, Fa, Mi♭ o Clave de Do), después de los del himnario en que estás. Un número solo busca en todos ellos; con letra (N11, M11, G11, C11, B11 o P11), solo en ese himnario. El Navideño usa la N y el Majestuoso la M en todas las afinaciones.',
                     ),
                     _Punto(
                       'Dentro de un himno, desliza a los lados o usa < > para pasar de hoja o de himno. El buscador de arriba abre cualquier otro, también de otro himnario; sin escribir nada muestra la lista del himnario en que estás.',

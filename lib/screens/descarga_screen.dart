@@ -5,9 +5,7 @@ import '../data/catalogo.dart';
 import '../services/actualizacion_service.dart';
 import '../services/download_service.dart';
 import '../services/red_web.dart';
-import '../services/respaldo_service.dart';
 import 'inicio_screen.dart';
-import 'respaldo_ui.dart';
 
 /// Bienvenida la primera vez: ofrece descargar el himnario principal para
 /// usarlo sin internet.
@@ -89,16 +87,6 @@ class _DescargaScreenState extends State<DescargaScreen> {
     );
   }
 
-  // Con el respaldo completo se entra directo a la pantalla principal, igual
-  // que al terminar la descarga; si faltan hojas se queda aquí para
-  // descargarlas.
-  Future<void> _restaurar() async {
-    final ResultadoRestauracion? resultado = await RespaldoUi.restaurar(
-      context,
-    );
-    if (resultado != null && resultado.faltantes == 0 && mounted) _irAlInicio();
-  }
-
   @override
   Widget build(BuildContext context) {
     double progreso = _total > 0 ? _completados / _total : 0.0;
@@ -168,12 +156,6 @@ class _DescargaScreenState extends State<DescargaScreen> {
                             vertical: 12,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: _restaurar,
-                        icon: const Icon(Icons.restore),
-                        label: const Text('Restaurar desde archivo'),
                       ),
                       const SizedBox(height: 12),
                       TextButton(

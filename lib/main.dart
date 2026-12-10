@@ -1,10 +1,12 @@
 import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/material.dart';
+import 'data/catalogo.dart';
+import 'models/himnario.dart';
 import 'screens/descarga_screen.dart';
 import 'screens/inicio_screen.dart';
+import 'services/download_service.dart';
 import 'services/historial_web.dart';
-import 'services/respaldo_service.dart';
 import 'services/version_app_service.dart';
 
 void main() {
@@ -25,9 +27,15 @@ class _HimnarioAppState extends State<HimnarioApp> {
 
   // La bienvenida (descargar el himnario principal) solo sale mientras no
   // haya ningún himnario descargado.
-  final Future<bool> _descargaCompleta = RespaldoService.himnariosDescargados()
-      .then((descargados) => descargados.isNotEmpty);
+  final Future<bool> _descargaCompleta = _hayAlgunoDescargado();
   final GlobalKey<ScaffoldMessengerState> _mensajes = GlobalKey();
+
+  static Future<bool> _hayAlgunoDescargado() async {
+    for (final Himnario himnario in Catalogo.todos) {
+      if (await DownloadService.estaDescargado(himnario)) return true;
+    }
+    return false;
+  }
   late final AppLifecycleListener _cicloDeVida;
   DateTime? _ultimaRevision;
   bool _avisoMostrado = false;

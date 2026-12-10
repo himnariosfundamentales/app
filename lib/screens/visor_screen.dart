@@ -816,7 +816,32 @@ class _VisorScreenState extends State<VisorScreen> {
     final bool mostrarPaginas = _totalPaginas > 1;
     final bool mostrarMultipagina =
         MediaQuery.orientationOf(context) == Orientation.landscape;
+    // En horizontal las páginas van a la izquierda de la navegación, en la
+    // misma fila, para no quitarle altura a la hoja; en vertical no caben ahí.
+    final bool paginasEnLaFila = mostrarPaginas && mostrarMultipagina;
     final List<String> etiquetas = _etiquetasVisibles;
+    final Widget paginas = SizedBox(
+      height: 40,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+        itemCount: _totalPaginas,
+        itemBuilder: (context, index) {
+          int numPagina = index + 1;
+          bool esSeleccionada = visibles.contains(_rutasHimno[index]);
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: ChoiceChip(
+              label: Text(_etiqueta(_himnoActual.numero, numPagina)),
+              selected: esSeleccionada,
+              onSelected: (bool selected) {
+                if (selected) _irAPagina(numPagina);
+              },
+            ),
+          );
+        },
+      ),
+    );
 
     return Scaffold(
       // --- TOP BAR ---
@@ -857,37 +882,19 @@ class _VisorScreenState extends State<VisorScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // BARRA HORIZONTAL DE PÁGINAS (Solo si el himno tiene más de 1 página)
-            if (mostrarPaginas)
-              SizedBox(
-                height: 40,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                  itemCount: _totalPaginas,
-                  itemBuilder: (context, index) {
-                    int numPagina = index + 1;
-                    bool esSeleccionada = visibles.contains(_rutasHimno[index]);
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: ChoiceChip(
-                        label: Text(_etiqueta(_himnoActual.numero, numPagina)),
-                        selected: esSeleccionada,
-                        onSelected: (bool selected) {
-                          if (selected) _irAPagina(numPagina);
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
+            if (mostrarPaginas && !paginasEnLaFila) paginas,
 
-            if (mostrarPaginas) const SizedBox(height: 6),
+            if (mostrarPaginas && !paginasEnLaFila) const SizedBox(height: 6),
 
             // NAVEGACIÓN << # >> (páginas y himnos, como un libro), centrada
-            // entre dos espacios iguales; en el derecho va "Multipágina".
+            // entre dos espacios iguales; en el izquierdo van las páginas en
+            // horizontal y en el derecho "Multipágina".
             Row(
               children: [
-                const Spacer(),
+                if (paginasEnLaFila)
+                  Expanded(child: paginas)
+                else
+                  const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.arrow_back_ios),
                   onPressed: hayAnterior ? () => _avanzar(-1) : null,

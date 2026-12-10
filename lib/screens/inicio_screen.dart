@@ -9,14 +9,12 @@ import '../services/afinacion_service.dart';
 import '../services/download_service.dart';
 import '../services/instalacion_web.dart';
 import '../services/red_web.dart';
-import '../services/respaldo_service.dart';
 import '../services/terminos_service.dart';
 import '../services/version_app_service.dart';
 import 'ayuda_screen.dart';
 import 'descarga_ui.dart';
 import 'himnario_screen.dart';
 import 'progreso_ui.dart';
-import 'respaldo_ui.dart';
 import 'resultado_busqueda.dart';
 import 'visor_screen.dart';
 
@@ -30,8 +28,8 @@ class _Estado {
 }
 
 /// Pantalla principal: los himnarios de la afinación elegida (Do, Si♭...), el
-/// buscador en todos ellos y el menú general (respaldo, descargas,
-/// instalación y ayuda).
+/// buscador en todos ellos y el menú general (descargas, instalación y
+/// ayuda).
 class InicioScreen extends StatefulWidget {
   const InicioScreen({super.key});
 
@@ -199,18 +197,6 @@ class _InicioScreenState extends State<InicioScreen> {
     );
   }
 
-  // Tras restaurar se revisa de nuevo: si el respaldo era más viejo que lo
-  // publicado, ofrece bajar solo las hojas que cambiaron.
-  Future<void> _restaurarRespaldo() async {
-    final ResultadoRestauracion? resultado = await RespaldoUi.restaurar(
-      context,
-    );
-    if (!mounted) return;
-    // Aunque falle, pudo haber aceptado los términos de algún himnario.
-    await _cargarEstados();
-    if (resultado != null) await _revisarActualizaciones();
-  }
-
   Future<void> _verificarDescargas() async {
     await _cargarEstados();
     final List<Himnario> sinDescargar = [
@@ -218,7 +204,9 @@ class _InicioScreenState extends State<InicioScreen> {
         if (estado.value.aceptado && !estado.value.descargado) estado.key,
     ];
     if (sinDescargar.isNotEmpty && mounted) {
-      final String nombres = sinDescargar.map((h) => h.nombre).join(', ');
+      final String nombres = sinDescargar
+          .map((h) => h.nombreConAfinacion)
+          .join(', ');
       final bool? descargar = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -327,7 +315,7 @@ class _InicioScreenState extends State<InicioScreen> {
     final String tamano = mb < 10
         ? mb.toStringAsFixed(1)
         : mb.round().toString();
-    return '${pendiente.himnario.nombre}: ${partes.join(' y ')} (≈$tamano MB).';
+    return '${pendiente.himnario.nombreConAfinacion}: ${partes.join(' y ')} (≈$tamano MB).';
   }
 
   Future<void> _ofrecerActualizacion() async {
@@ -459,8 +447,6 @@ class _InicioScreenState extends State<InicioScreen> {
                 ScaffoldMessenger.maybeOf(context),
               ),
               'instalar' => _instalarApp(),
-              'respaldo' => RespaldoUi.guardar(context),
-              'restaurar' => _restaurarRespaldo(),
               'ayuda' => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const AyudaScreen()),
@@ -476,8 +462,6 @@ class _InicioScreenState extends State<InicioScreen> {
                 ),
               if (!InstalacionWeb.estaInstalada)
                 _opcion('instalar', Icons.install_mobile, 'Instalar APP'),
-              _opcion('respaldo', Icons.save_alt, 'Guardar respaldo'),
-              _opcion('restaurar', Icons.restore, 'Restaurar desde archivo'),
               _opcion('verificar', Icons.download_done, 'Verificar descargas'),
               _opcion('ayuda', Icons.help_outline, 'Ayuda'),
             ],
@@ -586,7 +570,7 @@ class _InicioScreenState extends State<InicioScreen> {
   );
 
   // "Un número solo busca en todos los himnarios; con N solo en el Himnario
-  // Navideño Bautista, con M en Himnos Majestuosos... y con P en El Nuevo
+  // Navideño Bautista, con M en el Himnario Majestuoso... y con P en el
   // Himnario Popular."
   static String _sinResultados(Afinacion afinacion) {
     final List<Himnario> conLetra = [
@@ -606,8 +590,8 @@ class _InicioScreenState extends State<InicioScreen> {
     return 'No se encontró ningún himno.\nUn número solo busca en $donde${lista.isEmpty ? '' : '; $lista'}.';
   }
 
-  // "el Himnario Bautista", pero "Himnos de Gracia" y "El Nuevo Himnario
-  // Popular".
+  // "el Himnario Bautista"; un nombre que no empiece con "Himnario" va sin
+  // artículo.
   static String _conArticulo(String nombre) =>
       nombre.startsWith('Himnario ') ? 'el $nombre' : nombre;
 

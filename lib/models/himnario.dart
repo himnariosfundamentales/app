@@ -21,6 +21,9 @@ enum Afinacion {
 /// Un himnario de la app. Sus hojas están en `assets/himnarios/<id>/`.
 class Himnario {
   final String id;
+
+  /// El que dice su portada. Los Navideños de todas las afinaciones se llaman
+  /// igual; donde se juntan himnarios de varias, ver [nombreConAfinacion].
   final String nombre;
 
   /// Letra que va antes del número en el buscador general ("M11"). Vacía en
@@ -61,6 +64,10 @@ class Himnario {
   String get carpeta => 'assets/himnarios/$id/';
 
   String get portada => '${carpeta}portada.webp';
+
+  /// "Himnario Navideño Bautista (Si♭)"; en Do, solo el nombre.
+  String get nombreConAfinacion =>
+      afinacion == Afinacion.enDo ? nombre : '$nombre (${afinacion.nombre})';
 
   /// "M11" en los himnarios con letra, "11" en el principal.
   String etiqueta(int numero) => '$prefijo$numero';

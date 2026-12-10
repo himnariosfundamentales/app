@@ -7,6 +7,10 @@ import 'himnos_bautista.dart';
 import 'himnos_celebremos.dart';
 import 'himnos_gracia.dart';
 import 'himnos_majestuoso.dart';
+import 'himnos_majestuoso_clave_do.dart';
+import 'himnos_majestuoso_fa.dart';
+import 'himnos_majestuoso_mib.dart';
+import 'himnos_majestuoso_sib.dart';
 import 'himnos_ministerio.dart';
 import 'himnos_navidenno.dart';
 import 'himnos_navidenno_sib.dart';
@@ -47,7 +51,7 @@ class Catalogo {
   /// términos de uso.
   static final Himnario selectas = Himnario(
     id: 'selectas',
-    nombre: 'Partituras Selectas',
+    nombre: 'Himnario Partituras Selectas',
     prefijo: 'S',
     incluido: true,
     color: const Color(0xFF310E62),
@@ -57,10 +61,10 @@ class Catalogo {
   /// El Navideño transportado para trompeta en Si♭.
   static final Himnario navidennoSib = Himnario(
     id: 'navidenno_sib',
-    nombre: 'Himnario Navideño Bautista Si♭',
-    prefijo: 'T',
+    nombre: 'Himnario Navideño Bautista',
+    prefijo: 'N',
     incluido: true,
-    color: const Color(0xFF153273),
+    color: const Color(0xFF16471B),
     himnos: himnosNavidennoSib,
     afinacion: Afinacion.enSiBemol,
   );
@@ -68,10 +72,10 @@ class Catalogo {
   /// El Navideño transportado para corno en Fa.
   static final Himnario navidennoFa = Himnario(
     id: 'navidenno_fa',
-    nombre: 'Himnario Navideño Bautista Fa',
-    prefijo: 'F',
+    nombre: 'Himnario Navideño Bautista',
+    prefijo: 'N',
     incluido: true,
-    color: const Color(0xFF6B3E1F),
+    color: const Color(0xFF16471B),
     himnos: himnosNavidennoFa,
     afinacion: Afinacion.enFa,
   );
@@ -79,10 +83,10 @@ class Catalogo {
   /// El Navideño transportado para clarinete contrabajo en Mi♭.
   static final Himnario navidennoMib = Himnario(
     id: 'navidenno_mib',
-    nombre: 'Himnario Navideño Bautista Mi♭',
-    prefijo: 'E',
+    nombre: 'Himnario Navideño Bautista',
+    prefijo: 'N',
     incluido: true,
-    color: const Color(0xFF45474C),
+    color: const Color(0xFF16471B),
     himnos: himnosNavidennoMib,
     afinacion: Afinacion.enMiBemol,
   );
@@ -90,26 +94,72 @@ class Catalogo {
   /// El Navideño en clave de Do (las 4 voces, sin transportar), para viola.
   static final Himnario navidennoClaveDo = Himnario(
     id: 'navidenno_clave_do',
-    nombre: 'Himnario Navideño Bautista Clave de Do',
-    prefijo: 'V',
+    nombre: 'Himnario Navideño Bautista',
+    prefijo: 'N',
     incluido: true,
-    color: const Color(0xFF612695),
+    color: const Color(0xFF16471B),
     himnos: himnosNavidennoClaveDo,
     afinacion: Afinacion.claveDeDo,
   );
 
   static final Himnario majestuoso = Himnario(
     id: 'majestuoso',
-    nombre: 'Himnos Majestuosos',
+    nombre: 'Himnario Majestuoso',
     prefijo: 'M',
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuoso,
   );
 
+  /// El Majestuoso transportado para trompeta en Si♭ (del 1 al 200).
+  static final Himnario majestuosoSib = Himnario(
+    id: 'majestuoso_sib',
+    nombre: 'Himnario Majestuoso',
+    prefijo: 'M',
+    incluido: false,
+    color: const Color(0xFF501018),
+    himnos: himnosMajestuosoSib,
+    afinacion: Afinacion.enSiBemol,
+  );
+
+  /// El Majestuoso transportado para corno en Fa (del 1 al 200).
+  static final Himnario majestuosoFa = Himnario(
+    id: 'majestuoso_fa',
+    nombre: 'Himnario Majestuoso',
+    prefijo: 'M',
+    incluido: false,
+    color: const Color(0xFF501018),
+    himnos: himnosMajestuosoFa,
+    afinacion: Afinacion.enFa,
+  );
+
+  /// El Majestuoso transportado para clarinete contrabajo en Mi♭ (del 1 al
+  /// 200).
+  static final Himnario majestuosoMib = Himnario(
+    id: 'majestuoso_mib',
+    nombre: 'Himnario Majestuoso',
+    prefijo: 'M',
+    incluido: false,
+    color: const Color(0xFF501018),
+    himnos: himnosMajestuosoMib,
+    afinacion: Afinacion.enMiBemol,
+  );
+
+  /// El Majestuoso en clave de Do (las 4 voces, sin transportar), para viola
+  /// (del 1 al 200).
+  static final Himnario majestuosoClaveDo = Himnario(
+    id: 'majestuoso_clave_do',
+    nombre: 'Himnario Majestuoso',
+    prefijo: 'M',
+    incluido: false,
+    color: const Color(0xFF501018),
+    himnos: himnosMajestuosoClaveDo,
+    afinacion: Afinacion.claveDeDo,
+  );
+
   static final Himnario gracia = Himnario(
     id: 'gracia',
-    nombre: 'Himnos de Gracia',
+    nombre: 'Himnario de Gracia',
     prefijo: 'G',
     incluido: false,
     color: const Color(0xFF1C242C),
@@ -118,7 +168,7 @@ class Catalogo {
 
   static final Himnario celebremos = Himnario(
     id: 'celebremos',
-    nombre: 'Celebremos su Gloria',
+    nombre: 'Himnario Celebremos su Gloria',
     prefijo: 'C',
     incluido: false,
     color: const Color(0xFFB85C1E),
@@ -151,7 +201,7 @@ class Catalogo {
 
   static final Himnario popular = Himnario(
     id: 'popular',
-    nombre: 'El Nuevo Himnario Popular',
+    nombre: 'Himnario Popular',
     prefijo: 'P',
     incluido: false,
     color: const Color(0xFF358C4A),
@@ -171,6 +221,10 @@ class Catalogo {
     navidennoFa,
     navidennoMib,
     navidennoClaveDo,
+    majestuosoSib,
+    majestuosoFa,
+    majestuosoMib,
+    majestuosoClaveDo,
   ];
 
   /// Las afinaciones que tienen algún himnario, en el orden de [Afinacion].
@@ -183,13 +237,6 @@ class Catalogo {
     for (final Himnario himnario in todos)
       if (himnario.afinacion == afinacion) himnario,
   ];
-
-  static Himnario? porId(String id) {
-    for (final Himnario himnario in todos) {
-      if (himnario.id == id) return himnario;
-    }
-    return null;
-  }
 
   // Número solo ("11") o con la letra de un himnario ("M11", "g 11").
   static final RegExp _numeroConLetra = RegExp(r'^([a-zA-Z]?)\s*(\d+)$');
