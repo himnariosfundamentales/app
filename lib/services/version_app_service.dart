@@ -18,7 +18,7 @@ external JSPromise<JSString> _himnarioActualizar();
 /// segundo plano, que no vuelve a cargar su código por sí sola.
 class VersionAppService {
   /// La que se muestra al final de la Ayuda.
-  static const String version = '2.0.0';
+  static const String version = '2.1.0';
 
   static const String _despliegue = String.fromEnvironment('DESPLIEGUE');
 

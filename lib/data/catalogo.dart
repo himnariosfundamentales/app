@@ -9,6 +9,7 @@ import 'himnos_gracia.dart';
 import 'himnos_majestuoso.dart';
 import 'himnos_majestuoso_clave_do.dart';
 import 'himnos_majestuoso_fa.dart';
+import 'himnos_majestuoso_fa_quinta.dart';
 import 'himnos_majestuoso_mib.dart';
 import 'himnos_majestuoso_sib.dart';
 import 'himnos_ministerio.dart';
@@ -16,6 +17,7 @@ import 'himnos_navidenno.dart';
 import 'himnos_navidenno_sib.dart';
 import 'himnos_navidenno_clave_do.dart';
 import 'himnos_navidenno_fa.dart';
+import 'himnos_navidenno_fa_quinta.dart';
 import 'himnos_navidenno_mib.dart';
 import 'himnos_popular.dart';
 import 'himnos_selectas.dart';
@@ -69,7 +71,20 @@ class Catalogo {
     afinacion: Afinacion.enSiBemol,
   );
 
-  /// El Navideño transportado para corno en Fa.
+  /// El Navideño para corno en Fa como se escribe el corno, una 5a arriba de
+  /// lo que suena.
+  static final Himnario navidennoFaQuinta = Himnario(
+    id: 'navidenno_fa_quinta',
+    nombre: 'Himnario Navideño Bautista',
+    prefijo: 'N',
+    incluido: true,
+    color: const Color(0xFF16471B),
+    himnos: himnosNavidennoFaQuinta,
+    afinacion: Afinacion.enFa,
+  );
+
+  /// El Navideño para corno en Fa una octava abajo: una 4a abajo de lo que
+  /// suena.
   static final Himnario navidennoFa = Himnario(
     id: 'navidenno_fa',
     nombre: 'Himnario Navideño Bautista',
@@ -77,7 +92,7 @@ class Catalogo {
     incluido: true,
     color: const Color(0xFF16471B),
     himnos: himnosNavidennoFa,
-    afinacion: Afinacion.enFa,
+    afinacion: Afinacion.enFaOctavaAbajo,
   );
 
   /// El Navideño transportado para clarinete contrabajo en Mi♭.
@@ -122,7 +137,20 @@ class Catalogo {
     afinacion: Afinacion.enSiBemol,
   );
 
-  /// El Majestuoso transportado para corno en Fa (del 1 al 200).
+  /// El Majestuoso transportado para corno en Fa como se escribe el corno, una
+  /// 5a arriba de lo que suena (del 1 al 200).
+  static final Himnario majestuosoFaQuinta = Himnario(
+    id: 'majestuoso_fa_quinta',
+    nombre: 'Himnario Majestuoso',
+    prefijo: 'M',
+    incluido: false,
+    color: const Color(0xFF501018),
+    himnos: himnosMajestuosoFaQuinta,
+    afinacion: Afinacion.enFa,
+  );
+
+  /// El Majestuoso para corno en Fa una octava abajo, una 4a abajo de lo que
+  /// suena, como el Navideño en Fa (del 1 al 200).
   static final Himnario majestuosoFa = Himnario(
     id: 'majestuoso_fa',
     nombre: 'Himnario Majestuoso',
@@ -130,7 +158,7 @@ class Catalogo {
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuosoFa,
-    afinacion: Afinacion.enFa,
+    afinacion: Afinacion.enFaOctavaAbajo,
   );
 
   /// El Majestuoso transportado para clarinete contrabajo en Mi♭ (del 1 al
@@ -218,10 +246,12 @@ class Catalogo {
     bautista,
     popular,
     navidennoSib,
+    navidennoFaQuinta,
     navidennoFa,
     navidennoMib,
     navidennoClaveDo,
     majestuosoSib,
+    majestuosoFaQuinta,
     majestuosoFa,
     majestuosoMib,
     majestuosoClaveDo,

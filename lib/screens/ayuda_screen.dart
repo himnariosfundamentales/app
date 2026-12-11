@@ -31,14 +31,14 @@ class AyudaScreen extends StatelessWidget {
                     ),
                     _Punto('El Himnario Ministerio Musical viene incluido.'),
                     _Punto(
-                      'El Himnario Navideño Bautista, en Do y en sus versiones para trompeta (Si♭), corno (Fa), clarinete contrabajo (Mi♭) y viola (Clave de Do), y el Himnario Partituras Selectas se descargan con su botón "Descargar" y no piden términos de uso.',
+                      'El Himnario Navideño Bautista, en Do y en sus versiones para trompeta (Si♭), corno (Fa y Fa 8va↓), clarinete contrabajo (Mi♭) y viola (Clave de Do), y el Himnario Partituras Selectas se descargan con su botón "Descargar" y no piden términos de uso.',
                     ),
                     _Punto(
-                      'Los demás (Himnario Majestuoso, también para trompeta, corno, clarinete contrabajo y viola del 1 al 200; Himnario de Gracia, Himnario Celebremos su Gloria, Himnario Bautista, Himnario Popular) se descargan con su botón "Descargar". Antes se muestran los términos de uso: descárgalos solo si tienes ese himnario en físico.',
+                      'Los demás (Himnario Majestuoso, también para trompeta, corno (Fa y Fa 8va↓), clarinete contrabajo y viola del 1 al 200; Himnario de Gracia, Himnario Celebremos su Gloria, Himnario Bautista, Himnario Popular) se descargan con su botón "Descargar". Antes se muestran los términos de uso: descárgalos solo si tienes ese himnario en físico.',
                     ),
-                    _Subtitulo('Do, Si♭, Fa, Mi♭ y Clave de Do'),
+                    _Subtitulo('Do, Si♭, Fa, Fa 8va↓, Mi♭ y Clave de Do'),
                     _Punto(
-                      'Debajo del buscador eliges la afinación. Do muestra los himnarios de siempre, para voz, piano y guitarra. Si♭ muestra los transportados para trompeta y otros instrumentos en Si♭, Fa los transportados para corno francés, Mi♭ los transportados para clarinete contrabajo y Clave de Do los escritos en clave de Do para viola.',
+                      'Debajo del buscador eliges la afinación. Do muestra los himnarios de siempre, para voz, piano y guitarra. Si♭ muestra los transportados para trompeta y otros instrumentos en Si♭, Fa los transportados para corno francés como se escribe el corno (una 5a arriba de lo que suena), Fa 8va↓ los del corno escritos una octava más abajo (una 4a abajo de lo que suena), Mi♭ los transportados para clarinete contrabajo y Clave de Do los escritos en clave de Do para viola.',
                     ),
                     _Punto(
                       'Los buscadores buscan solo en los himnarios de esa afinación. La app recuerda la que elegiste. También puedes cambiar de afinación deslizando el dedo a los lados sobre los himnarios.',
@@ -48,7 +48,7 @@ class AyudaScreen extends StatelessWidget {
                       'El buscador de la pantalla principal busca por título en todos los himnarios de la afinación elegida.',
                     ),
                     _Punto(
-                      'Por número: 11 busca el himno 11 en todos ellos. Con letra busca solo en uno: N11 es el del Himnario Navideño Bautista, S11 el del Himnario Partituras Selectas, M11 el del Himnario Majestuoso, G11 el del Himnario de Gracia, C11 el del Himnario Celebremos su Gloria, B11 el del Himnario Bautista y P11 el del Himnario Popular. En Si♭, Fa, Mi♭ y Clave de Do, N11 es el del Himnario Navideño Bautista y M11 el del Himnario Majestuoso de esa afinación.',
+                      'Por número: 11 busca el himno 11 en todos ellos. Con letra busca solo en uno: N11 es el del Himnario Navideño Bautista, S11 el del Himnario Partituras Selectas, M11 el del Himnario Majestuoso, G11 el del Himnario de Gracia, C11 el del Himnario Celebremos su Gloria, B11 el del Himnario Bautista y P11 el del Himnario Popular. En las demás afinaciones, N11 es el del Himnario Navideño Bautista y M11 el del Himnario Majestuoso de esa afinación.',
                     ),
                     _Punto(
                       'Si eliges un himno de un himnario que no has descargado, primero te ofrece descargarlo.',
@@ -133,7 +133,7 @@ class AyudaScreen extends StatelessWidget {
                   contenido: [
                     _Subtitulo('Descargar un himnario'),
                     _Punto(
-                      '"Descargar" guarda el himnario en el dispositivo (Himnario Ministerio Musical cerca de 29 MB, Himnario Navideño Bautista 5 MB en cada afinación, Himnario Partituras Selectas menos de 1 MB, Himnario Majestuoso 66 MB y cerca de 17 MB en cada afinación de los instrumentos, Himnario de Gracia 18 MB, Himnario Celebremos su Gloria 69 MB, Himnario Bautista 58 MB, Himnario Popular 46 MB; mejor con Wi-Fi). Después funciona sin internet.',
+                      '"Descargar" guarda el himnario en el dispositivo (Himnario Ministerio Musical cerca de 29 MB, Himnario Navideño Bautista 5 MB en cada afinación, Himnario Partituras Selectas menos de 1 MB, Himnario Majestuoso 72 MB y cerca de 17 MB en cada afinación de los instrumentos, Himnario de Gracia 18 MB, Himnario Celebremos su Gloria 69 MB, Himnario Bautista 58 MB, Himnario Popular 46 MB; mejor con Wi-Fi). Después funciona sin internet.',
                     ),
                     _Subtitulo(
                       'Verificar descargas (menú ⋮ de la pantalla principal)',
@@ -170,7 +170,7 @@ class AyudaScreen extends StatelessWidget {
                       'Dentro de cada himnario busca por número o por título (no importan los acentos) y ordena la lista por número o por nombre.',
                     ),
                     _Punto(
-                      'Ese buscador también encuentra los himnos de los otros himnarios de la misma afinación (Do, Si♭, Fa, Mi♭ o Clave de Do), después de los del himnario en que estás. Un número solo busca en todos ellos; con letra (N11, M11, G11, C11, B11 o P11), solo en ese himnario. El Navideño usa la N y el Majestuoso la M en todas las afinaciones.',
+                      'Ese buscador también encuentra los himnos de los otros himnarios de la misma afinación (Do, Si♭, Fa, Fa 8va↓, Mi♭ o Clave de Do), después de los del himnario en que estás. Un número solo busca en todos ellos; con letra (N11, M11, G11, C11, B11 o P11), solo en ese himnario. El Navideño usa la N y el Majestuoso la M en todas las afinaciones.',
                     ),
                     _Punto(
                       'Dentro de un himno, desliza a los lados o usa < > para pasar de hoja o de himno. El buscador de arriba abre cualquier otro, también de otro himnario; sin escribir nada muestra la lista del himnario en que estás.',

@@ -63,12 +63,14 @@ flutter:
     - assets/himnarios/ministerio/
     - assets/himnarios/navidenno/
     - assets/himnarios/navidenno_sib/
+    - assets/himnarios/navidenno_fa_quinta/
     - assets/himnarios/navidenno_fa/
     - assets/himnarios/navidenno_mib/
     - assets/himnarios/navidenno_clave_do/
     - assets/himnarios/selectas/
     - assets/himnarios/majestuoso/
     - assets/himnarios/majestuoso_sib/
+    - assets/himnarios/majestuoso_fa_quinta/
     - assets/himnarios/majestuoso_fa/
     - assets/himnarios/majestuoso_mib/
     - assets/himnarios/majestuoso_clave_do/

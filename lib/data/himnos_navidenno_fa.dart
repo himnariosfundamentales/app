@@ -1,6 +1,7 @@
 import '../models/himno.dart';
 
-// Himnario Navideño Bautista para corno en Fa: los 71 himnos, con los mismos títulos que el Navideño.
+// Himnario Navideño Bautista para corno en Fa una octava abajo (una 4a abajo de lo que suena):
+// los 71 himnos, con los mismos títulos que el Navideño.
 final List<Himno> himnosNavidennoFa = [
   Himno(nombre: "Allá en el pesebre", numero: 1),
   Himno(nombre: "Al mundo paz", numero: 2),

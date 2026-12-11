@@ -1,7 +1,7 @@
 import '../models/himno.dart';
 
-// Himnario Majestuoso para corno en Fa: del 1 al 200, los que ya están en MuseScore.
-// Mismos títulos que el Majestuoso.
+// Himnario Majestuoso para corno en Fa una octava abajo (una 4a abajo de lo que suena):
+// del 1 al 200, los que ya están en MuseScore. Mismos títulos que el Majestuoso.
 final List<Himno> himnosMajestuosoFa = [
   Himno(nombre: "Con cánticos, Señor", numero: 1),
   Himno(nombre: "Si himnos mil pudiera yo cantar", numero: 2),

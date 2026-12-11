@@ -4,11 +4,14 @@ import 'himno.dart';
 
 /// En qué afinación o clave están escritas las partituras de un himnario: en
 /// Do, la de siempre, transportadas para los instrumentos en Si♭, en Fa o en Mi♭, o en
-/// clave de Do para viola.
+/// clave de Do para viola. En Fa hay dos: [enFa] como se escribe el corno (una 5a
+/// arriba de lo que suena) y [enFaOctavaAbajo] una octava más abajo, como se hizo
+/// primero el Navideño.
 enum Afinacion {
   enDo('Do', 'Partituras en Do: voz, piano, guitarra'),
   enSiBemol('Si♭', 'Partituras para instrumentos en Si♭: trompeta, clarinete'),
   enFa('Fa', 'Partituras para instrumentos en Fa: corno francés'),
+  enFaOctavaAbajo('Fa 8va↓', 'Partituras en Fa una octava abajo: corno francés'),
   enMiBemol('Mi♭', 'Partituras para instrumentos en Mi♭: clarinete contrabajo'),
   claveDeDo('Clave de Do', 'Partituras en clave de Do: viola');
 
