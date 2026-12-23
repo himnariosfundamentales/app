@@ -66,6 +66,7 @@ flutter:
     - assets/himnarios/navidenno_fa_quinta/
     - assets/himnarios/navidenno_fa/
     - assets/himnarios/navidenno_mib/
+    - assets/himnarios/navidenno_mib_8va/
     - assets/himnarios/navidenno_clave_do/
     - assets/himnarios/selectas/
     - assets/himnarios/majestuoso/
@@ -73,6 +74,7 @@ flutter:
     - assets/himnarios/majestuoso_fa_quinta/
     - assets/himnarios/majestuoso_fa/
     - assets/himnarios/majestuoso_mib/
+    - assets/himnarios/majestuoso_mib_8va/
     - assets/himnarios/majestuoso_clave_do/
     - assets/himnarios/gracia/
     - assets/himnarios/celebremos/

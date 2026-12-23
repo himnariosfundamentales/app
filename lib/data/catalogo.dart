@@ -11,6 +11,7 @@ import 'himnos_majestuoso_clave_do.dart';
 import 'himnos_majestuoso_fa.dart';
 import 'himnos_majestuoso_fa_quinta.dart';
 import 'himnos_majestuoso_mib.dart';
+import 'himnos_majestuoso_mib_8va.dart';
 import 'himnos_majestuoso_sib.dart';
 import 'himnos_ministerio.dart';
 import 'himnos_navidenno.dart';
@@ -19,6 +20,7 @@ import 'himnos_navidenno_clave_do.dart';
 import 'himnos_navidenno_fa.dart';
 import 'himnos_navidenno_fa_quinta.dart';
 import 'himnos_navidenno_mib.dart';
+import 'himnos_navidenno_mib_8va.dart';
 import 'himnos_popular.dart';
 import 'himnos_selectas.dart';
 
@@ -106,6 +108,17 @@ class Catalogo {
     afinacion: Afinacion.enMiBemol,
   );
 
+  /// El Navideño en Mi♭ una octava arriba.
+  static final Himnario navidennoMib8va = Himnario(
+    id: 'navidenno_mib_8va',
+    nombre: 'Himnario Navideño Bautista',
+    prefijo: 'N',
+    incluido: true,
+    color: const Color(0xFF16471B),
+    himnos: himnosNavidennoMib8va,
+    afinacion: Afinacion.enMiBemolOctavaArriba,
+  );
+
   /// El Navideño en clave de Do (las 4 voces, sin transportar), para viola.
   static final Himnario navidennoClaveDo = Himnario(
     id: 'navidenno_clave_do',
@@ -171,6 +184,17 @@ class Catalogo {
     color: const Color(0xFF501018),
     himnos: himnosMajestuosoMib,
     afinacion: Afinacion.enMiBemol,
+  );
+
+  /// El Majestuoso en Mi♭ una octava arriba (del 1 al 200).
+  static final Himnario majestuosoMib8va = Himnario(
+    id: 'majestuoso_mib_8va',
+    nombre: 'Himnario Majestuoso',
+    prefijo: 'M',
+    incluido: false,
+    color: const Color(0xFF501018),
+    himnos: himnosMajestuosoMib8va,
+    afinacion: Afinacion.enMiBemolOctavaArriba,
   );
 
   /// El Majestuoso en clave de Do (las 4 voces, sin transportar), para viola
@@ -249,11 +273,13 @@ class Catalogo {
     navidennoFaQuinta,
     navidennoFa,
     navidennoMib,
+    navidennoMib8va,
     navidennoClaveDo,
     majestuosoSib,
     majestuosoFaQuinta,
     majestuosoFa,
     majestuosoMib,
+    majestuosoMib8va,
     majestuosoClaveDo,
   ];
 
@@ -261,6 +287,19 @@ class Catalogo {
   static final List<Afinacion> afinaciones = [
     for (final Afinacion afinacion in Afinacion.values)
       if (todos.any((himnario) => himnario.afinacion == afinacion)) afinacion,
+  ];
+
+  /// Las pestañas del selector, en el mismo orden: una por afinación, salvo las
+  /// dos de Fa, que van juntas en la de Fa ([Afinacion.pestana]).
+  static final List<Afinacion> pestanas = [
+    ...{for (final Afinacion afinacion in afinaciones) afinacion.pestana},
+  ];
+
+  /// Las afinaciones con himnarios de una pestaña: en la de Fa, "Fa" y
+  /// "Fa 8va↓"; en las demás, solo ella.
+  static List<Afinacion> variantes(Afinacion pestana) => [
+    for (final Afinacion afinacion in afinaciones)
+      if (afinacion.pestana == pestana) afinacion,
   ];
 
   static List<Himnario> de(Afinacion afinacion) => [

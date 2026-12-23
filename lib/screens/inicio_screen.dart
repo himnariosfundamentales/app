@@ -47,6 +47,10 @@ class _InicioScreenState extends State<InicioScreen> {
   // pasar los de Do al abrir la app.
   Afinacion? _afinacion;
 
+  // La última elegida en cada pestaña con varias afinaciones (la de Fa): al
+  // volver a esa pestaña se abre la misma.
+  Map<Afinacion, Afinacion> _ultimas = {};
+
   // 1 si la afinación nueva está a la derecha de la anterior en el selector,
   // -1 si está a la izquierda: de ese lado entran los himnarios al cambiar.
   int _direccion = 1;
@@ -112,7 +116,10 @@ class _InicioScreenState extends State<InicioScreen> {
 
   Future<void> _cargarAfinacion() async {
     final Afinacion afinacion = await AfinacionService.elegida();
-    if (mounted) _cambiarAfinacion(afinacion);
+    final Map<Afinacion, Afinacion> ultimas = await AfinacionService.ultimas();
+    if (!mounted) return;
+    _ultimas = ultimas;
+    _cambiarAfinacion(afinacion);
   }
 
   void _elegirAfinacion(Afinacion afinacion) {
@@ -124,22 +131,33 @@ class _InicioScreenState extends State<InicioScreen> {
           ? 1
           : -1;
     }
+    _ultimas[afinacion.pestana] = afinacion;
     unawaited(AfinacionService.elegir(afinacion));
     _cambiarAfinacion(afinacion);
   }
 
+  // Al tocar una pestaña, o llegar a ella deslizando, se abre la afinación que
+  // se eligió la última vez en ella; si no hay, la primera ("Fa").
+  void _elegirPestana(Afinacion pestana) {
+    final List<Afinacion> variantes = Catalogo.variantes(pestana);
+    final Afinacion? ultima = _ultimas[pestana];
+    _elegirAfinacion(
+      ultima != null && variantes.contains(ultima) ? ultima : variantes.first,
+    );
+  }
+
   // Como al pasar páginas: deslizar el dedo hacia la izquierda trae la
-  // afinación de la derecha (Do, Si♭, Fa...) y hacia la derecha regresa. En la
+  // pestaña de la derecha (Do, Si♭, Fa...) y hacia la derecha regresa. En la
   // primera y en la última solo se puede ir hacia el otro lado.
   void _deslizar(DragEndDetails detalles) {
     final Afinacion? actual = _afinacion;
     final double velocidad = detalles.primaryVelocity ?? 0;
     if (actual == null || velocidad.abs() < 300) return;
-    final List<Afinacion> afinaciones = Catalogo.afinaciones;
+    final List<Afinacion> pestanas = Catalogo.pestanas;
     final int siguiente =
-        afinaciones.indexOf(actual) + (velocidad < 0 ? 1 : -1);
-    if (siguiente < 0 || siguiente >= afinaciones.length) return;
-    _elegirAfinacion(afinaciones[siguiente]);
+        pestanas.indexOf(actual.pestana) + (velocidad < 0 ? 1 : -1);
+    if (siguiente < 0 || siguiente >= pestanas.length) return;
+    _elegirPestana(pestanas[siguiente]);
   }
 
   // Si ya hay algo escrito, se busca de nuevo en los de la nueva afinación.
@@ -497,11 +515,13 @@ class _InicioScreenState extends State<InicioScreen> {
             ),
           ),
           if (afinacion != null) ...[
-            if (Catalogo.afinaciones.length > 1) _construirSelector(afinacion),
+            if (Catalogo.pestanas.length > 1) _construirSelector(afinacion),
+            if (Catalogo.variantes(afinacion.pestana).length > 1)
+              _construirVariantes(afinacion),
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
-                onHorizontalDragEnd: Catalogo.afinaciones.length > 1
+                onHorizontalDragEnd: Catalogo.pestanas.length > 1
                     ? _deslizar
                     : null,
                 child: AnimatedSwitcher(
@@ -545,8 +565,8 @@ class _InicioScreenState extends State<InicioScreen> {
         .map((himnario) => himnario.etiqueta(11)),
   ].join(', ');
 
-  // Sale solo con dos o más afinaciones con himnarios: la de Fa se agrega al
-  // catálogo con su primer himnario.
+  // Sale solo con dos o más pestañas con himnarios: la de Fa se agrega al
+  // catálogo con su primer himnario. "Fa" y "Fa 8va↓" van en la misma pestaña.
   Widget _construirSelector(Afinacion elegida) => Padding(
     padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
     child: SegmentedButton<Afinacion>(
@@ -554,7 +574,30 @@ class _InicioScreenState extends State<InicioScreen> {
       // "Clave de Do" se partía en tres renglones al elegirlo.
       showSelectedIcon: false,
       segments: [
-        for (final Afinacion afinacion in Catalogo.afinaciones)
+        for (final Afinacion pestana in Catalogo.pestanas)
+          ButtonSegment(
+            value: pestana,
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(pestana.nombre, maxLines: 1),
+            ),
+            tooltip: pestana.descripcion,
+          ),
+      ],
+      selected: {elegida.pestana},
+      onSelectionChanged: (seleccion) => _elegirPestana(seleccion.first),
+    ),
+  );
+
+  // Debajo de una pestaña con varias afinaciones (la de Fa: "Fa" y "Fa 8va↓"),
+  // otro selector más chico para elegir entre ellas.
+  Widget _construirVariantes(Afinacion elegida) => Padding(
+    padding: const EdgeInsets.fromLTRB(48, 0, 48, 12),
+    child: SegmentedButton<Afinacion>(
+      showSelectedIcon: false,
+      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      segments: [
+        for (final Afinacion afinacion in Catalogo.variantes(elegida.pestana))
           ButtonSegment(
             value: afinacion,
             label: FittedBox(

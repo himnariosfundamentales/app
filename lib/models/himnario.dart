@@ -6,19 +6,30 @@ import 'himno.dart';
 /// Do, la de siempre, transportadas para los instrumentos en Si♭, en Fa o en Mi♭, o en
 /// clave de Do para viola. En Fa hay dos: [enFa] como se escribe el corno (una 5a
 /// arriba de lo que suena) y [enFaOctavaAbajo] una octava más abajo, como se hizo
-/// primero el Navideño.
+/// primero el Navideño. En Mi♭ también hay dos: [enMiBemol] y [enMiBemolOctavaArriba],
+/// una octava más arriba.
 enum Afinacion {
   enDo('Do', 'Partituras en Do: voz, piano, guitarra'),
   enSiBemol('Si♭', 'Partituras para instrumentos en Si♭: trompeta, clarinete'),
   enFa('Fa', 'Partituras para instrumentos en Fa: corno francés'),
   enFaOctavaAbajo('Fa 8va↓', 'Partituras en Fa una octava abajo: corno francés'),
   enMiBemol('Mi♭', 'Partituras para instrumentos en Mi♭: clarinete contrabajo'),
+  enMiBemolOctavaArriba('Mi♭ 8va↑', 'Partituras en Mi♭ una octava arriba'),
   claveDeDo('Clave de Do', 'Partituras en clave de Do: viola');
 
   final String nombre;
   final String descripcion;
 
   const Afinacion(this.nombre, this.descripcion);
+
+  /// La pestaña del selector de la pantalla principal donde va. Las dos de Fa
+  /// comparten la de [enFa] y las dos de Mi♭ la de [enMiBemol]; debajo de ella
+  /// se elige entre las dos.
+  Afinacion get pestana => switch (this) {
+    enFaOctavaAbajo => enFa,
+    enMiBemolOctavaArriba => enMiBemol,
+    _ => this,
+  };
 }
 
 /// Un himnario de la app. Sus hojas están en `assets/himnarios/<id>/`.
