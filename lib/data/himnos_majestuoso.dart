@@ -211,7 +211,7 @@ final List<Himno> himnosMajestuoso = [
   Himno(nombre: "Tú dejaste tu trono", numero: 207),
   Himno(nombre: "El cumpleaños de un Rey", numero: 208),
   Himno(nombre: "Pastores cerca de Belén", numero: 209),
-  Himno(nombre: "Es Jesús ¡qué bella historia!", numero: 210),
+  Himno(nombre: "Es Jesús, ¡qué bella historia!", numero: 210),
   Himno(nombre: "Jesús es el Mesías", numero: 211),
   Himno(nombre: "Oh ven, bendito Emanuel", numero: 212),
   Himno(nombre: "Suenen dulces himnos", numero: 213),

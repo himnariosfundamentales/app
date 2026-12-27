@@ -680,8 +680,9 @@ class _VisorScreenState extends State<VisorScreen> {
   }
 
   // [hojas] van lado a lado: una, o dos en modo libro. Null es una página en
-  // blanco.
-  Widget _construirPagina(List<ui.Image?> hojas) {
+  // blanco: lleva una clave de sol gris tenue, que no distraiga, salvo la
+  // primera del himnario ([primeraEnBlanco], a la izquierda del primer par).
+  Widget _construirPagina(List<ui.Image?> hojas, {bool primeraEnBlanco = false}) {
     return LayoutBuilder(
       builder: (context, restricciones) {
         final Size vista = restricciones.biggest;
@@ -735,13 +736,11 @@ class _VisorScreenState extends State<VisorScreen> {
                   height: altoPagina,
                   child: Row(
                     children: [
-                      for (final ui.Image? hoja in hojas)
+                      for (final (int i, ui.Image? hoja) in hojas.indexed)
                         Expanded(
                           child: hoja == null
-                              // Sin hijo, el ColoredBox mediría 0 de alto.
-                              ? const ColoredBox(
-                                  color: Colors.white,
-                                  child: SizedBox.expand(),
+                              ? _paginaEnBlanco(
+                                  conClave: !(primeraEnBlanco && i == 0),
                                 )
                               : RawImage(
                                   image: hoja,
@@ -781,6 +780,24 @@ class _VisorScreenState extends State<VisorScreen> {
     );
   }
 
+  // Página en blanco del modo libro. Sin hijo, el ColoredBox mediría 0 de alto.
+  Widget _paginaEnBlanco({required bool conClave}) {
+    return ColoredBox(
+      color: Colors.white,
+      child: SizedBox.expand(
+        child: conClave
+            ? Image.asset(
+                'assets/decoracion/clave_sol.png',
+                fit: BoxFit.contain,
+                color: const Color(0xFF1F1F1F).withValues(alpha: 0.3),
+                colorBlendMode: BlendMode.srcIn,
+                filterQuality: FilterQuality.medium,
+              )
+            : null,
+      ),
+    );
+  }
+
   Widget _construirCuerpo() {
     if (_errorCarga) return _construirError();
     final List<String?> visibles = _rutasVisibles;
@@ -796,10 +813,14 @@ class _VisorScreenState extends State<VisorScreen> {
       });
       return _indicadorCarga;
     }
-    return _construirPagina([
-      for (final String? ruta in visibles)
-        ruta == null ? null : _imagenes[ruta],
-    ]);
+    return _construirPagina(
+      [
+        for (final String? ruta in visibles)
+          ruta == null ? null : _imagenes[ruta],
+      ],
+      // La primera página en blanco del himnario (antes del himno 1) va vacía.
+      primeraEnBlanco: _enLibro && _parDe(_rutaActual) == 0,
+    );
   }
 
   @override

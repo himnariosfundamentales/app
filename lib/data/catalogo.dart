@@ -130,6 +130,25 @@ class Catalogo {
     afinacion: Afinacion.claveDeDo,
   );
 
+  // Del 1 al 275 cada himno empieza en hoja nueva (el libro impreso comparte
+  // hojas: el final de uno y el principio del siguiente). Para que en el modo
+  // libro cada himno quede del mismo lado que en el libro y los de dos hojas
+  // de frente, antes de estos va una página en blanco (usuario, 2026-12-25;
+  // la regla y la lista salen de pagina.py del Majestuoso).
+  // Las versiones de instrumentos tienen las mismas hojas que el piano (comprobado, 2026-12-27), así que llevan
+  // las mismas.
+  static const Set<String> _blancosMajestuoso = {
+    '1-1', '3-1', '7-1', '16-1', '20-1', '25-1', '32-1', '34-1',
+    '37-1', '41-1', '46-1', '49-1', '51-1', '57-1', '63-1', '69-1',
+    '72-1', '74-1', '77-1', '81-1', '87-1', '89-1', '91-1', '95-1',
+    '97-1', '101-1', '103-1', '108-1', '111-1', '113-1', '115-1',
+    '117-1', '120-1', '128-1', '130-1', '132-1', '134-1', '138-1',
+    '140-1', '143-1', '146-1', '156-1', '160-1', '170-1', '172-1',
+    '175-1', '179-1', '182-1', '185-1', '204-1', '214-1', '216-1',
+    '220-1', '222-1', '224-1', '226-1', '230-1', '232-1', '237-1',
+    '242-1', '244-1', '251-1', '254-1', '263-1', '265-1',
+  };
+
   static final Himnario majestuoso = Himnario(
     id: 'majestuoso',
     nombre: 'Himnario Majestuoso',
@@ -137,6 +156,7 @@ class Catalogo {
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuoso,
+    blancosAntes: _blancosMajestuoso,
   );
 
   /// El Majestuoso transportado para trompeta en Si♭ (del 1 al 200).
@@ -147,6 +167,7 @@ class Catalogo {
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuosoSib,
+    blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enSiBemol,
   );
 
@@ -159,6 +180,7 @@ class Catalogo {
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuosoFaQuinta,
+    blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enFa,
   );
 
@@ -171,6 +193,7 @@ class Catalogo {
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuosoFa,
+    blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enFaOctavaAbajo,
   );
 
@@ -183,6 +206,7 @@ class Catalogo {
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuosoMib,
+    blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enMiBemol,
   );
 
@@ -194,6 +218,7 @@ class Catalogo {
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuosoMib8va,
+    blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enMiBemolOctavaArriba,
   );
 
@@ -206,6 +231,7 @@ class Catalogo {
     incluido: false,
     color: const Color(0xFF501018),
     himnos: himnosMajestuosoClaveDo,
+    blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.claveDeDo,
   );
 

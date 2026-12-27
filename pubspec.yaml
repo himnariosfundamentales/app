@@ -60,6 +60,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/decoracion/
     - assets/himnarios/ministerio/
     - assets/himnarios/navidenno/
     - assets/himnarios/navidenno_sib/
