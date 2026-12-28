@@ -12,6 +12,7 @@ import '../services/red_web.dart';
 import '../services/terminos_service.dart';
 import '../services/version_app_service.dart';
 import 'ayuda_screen.dart';
+import 'boton_reproducir.dart';
 import 'descarga_ui.dart';
 import 'himnario_screen.dart';
 import 'progreso_ui.dart';
@@ -319,6 +320,7 @@ class _InicioScreenState extends State<InicioScreen> {
   String _describir(ActualizacionPendiente pendiente) {
     final int mejoradas = pendiente.mejoradas;
     final int faltantes = pendiente.faltantes;
+    final int paraEscuchar = pendiente.paraEscuchar;
     final List<String> partes = [
       if (mejoradas > 0)
         mejoradas == 1
@@ -328,12 +330,19 @@ class _InicioScreenState extends State<InicioScreen> {
         faltantes == 1
             ? '1 hoja que falta en este dispositivo'
             : '$faltantes hojas que faltan en este dispositivo',
+      if (paraEscuchar > 0)
+        paraEscuchar == 1
+            ? '1 archivo para escuchar los himnos'
+            : '$paraEscuchar archivos para escuchar los himnos',
     ];
+    final String lista = partes.length < 3
+        ? partes.join(' y ')
+        : '${partes[0]}, ${partes[1]} y ${partes[2]}';
     final double mb = pendiente.bytes / 1e6;
-    final String tamano = mb < 10
-        ? mb.toStringAsFixed(1)
-        : mb.round().toString();
-    return '${pendiente.himnario.nombreConAfinacion}: ${partes.join(' y ')} (≈$tamano MB).';
+    final String tamano = mb < 0.1
+        ? 'menos de 0.1 MB'
+        : '≈${mb < 10 ? mb.toStringAsFixed(1) : mb.round()} MB';
+    return '${pendiente.himnario.nombreConAfinacion}: $lista ($tamano).';
   }
 
   Future<void> _ofrecerActualizacion() async {
@@ -390,7 +399,7 @@ class _InicioScreenState extends State<InicioScreen> {
             children: [
               LinearProgressIndicator(value: valor / total),
               const SizedBox(height: 12),
-              Text('$valor de $total hojas'),
+              Text('$valor de $total archivos'),
             ],
           ),
         ),
@@ -415,7 +424,7 @@ class _InicioScreenState extends State<InicioScreen> {
         content: Text(
           fallidas == 0
               ? 'Himnarios actualizados.'
-              : 'No se pudieron descargar $fallidas hojas. Revisa tu conexión e inténtalo de nuevo.',
+              : 'No se pudieron descargar $fallidas archivos. Revisa tu conexión e inténtalo de nuevo.',
         ),
       ),
     );
@@ -704,6 +713,11 @@ class _InicioScreenState extends State<InicioScreen> {
               child: Ink.image(
                 image: AssetImage(himnario.portada),
                 fit: BoxFit.cover,
+                child: himnario.reproducible
+                    ? _InsigniaReproducir(
+                        himnario.fondoPortada ?? himnario.color,
+                      )
+                    : null,
               ),
             ),
           ),
@@ -761,6 +775,37 @@ class _InicioScreenState extends State<InicioScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Botón de reproducir en la esquina superior derecha de la portada: indica
+/// que los himnos de ese himnario se pueden escuchar. Va encima de la imagen,
+/// en proporción a su ancho.
+class _InsigniaReproducir extends StatelessWidget {
+  /// El de la portada, para el triángulo.
+  final Color color;
+
+  const _InsigniaReproducir(this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final double lado = restricciones.maxWidth * 0.19;
+        return Align(
+          alignment: Alignment.topRight,
+          child: Padding(
+            padding: EdgeInsets.all(lado * 0.16),
+            child: BotonReproducir(
+              lado: lado,
+              colores: BotonReproducir.gris,
+              colorTriangulo: color,
+              sombra: 0.45,
+            ),
+          ),
+        );
+      },
     );
   }
 }

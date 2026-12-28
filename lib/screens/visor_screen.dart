@@ -9,8 +9,23 @@ import '../models/himnario.dart';
 import '../models/himno.dart';
 import '../services/download_service.dart';
 import '../services/terminos_service.dart';
+import 'barra_ancho.dart';
+import 'boton_reproducir.dart';
 import 'descarga_ui.dart';
+import 'reproductor_screen.dart';
 import 'resultado_busqueda.dart';
+
+/// Dónde empieza en una hoja un himno que se puede escuchar; [centro] es la
+/// altura de su número, en anchos de hoja.
+typedef _Inicio = ({
+  int numero,
+  double centro,
+  bool primero,
+  bool numeroALaIzquierda,
+});
+
+/// Dónde van los botones de reproducir.
+enum _Lugar { alLado, encima, dentro }
 
 class VisorScreen extends StatefulWidget {
   final Himnario himnario;
@@ -28,9 +43,7 @@ class VisorScreen extends StatefulWidget {
 
 class _VisorScreenState extends State<VisorScreen> {
   static const double _zoomMaximo = 4.0;
-  static const String _keyAnchoHorizontal = 'ancho_hoja_horizontal';
   static const String _keyMultipagina = 'multipagina_horizontal';
-  static const double _anchoToqueBarra = 36;
 
   static const Widget _indicadorCarga = Center(
     child: Column(
@@ -103,7 +116,7 @@ class _VisorScreenState extends State<VisorScreen> {
     SharedPreferences.getInstance().then((prefs) {
       if (!mounted) return;
       setState(() {
-        _fraccionAncho = prefs.getDouble(_keyAnchoHorizontal);
+        _fraccionAncho = prefs.getDouble(BarraAncho.keyAnchoHoja);
         _multipagina = prefs.getBool(_keyMultipagina) ?? false;
       });
       _cargarImagenes();
@@ -189,7 +202,7 @@ class _VisorScreenState extends State<VisorScreen> {
     final double? fraccion = _fraccionAncho;
     if (_enLibro || fraccion == null) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_keyAnchoHorizontal, fraccion);
+    await prefs.setDouble(BarraAncho.keyAnchoHoja, fraccion);
   }
 
   Future<void> _cambiarMultipagina(bool valor) async {
@@ -354,6 +367,31 @@ class _VisorScreenState extends State<VisorScreen> {
     _cargarImagenes();
   }
 
+  // Cambia al reproductor. Si ahí se pasó a otro himno, al volver se ve ese.
+  Future<void> _reproducir(int numero) async {
+    final Himno? himno = _listaHimnos
+        .where((h) => h.numero == numero)
+        .firstOrNull;
+    if (himno == null) return;
+    Himno ultimo = himno;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => ReproductorScreen(
+          himnario: widget.himnario,
+          himnoInicial: himno,
+          alCambiarHimno: (otro) => ultimo = otro,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (ultimo != himno) _abrirHimno(ultimo);
+    // La hoja mide lo mismo en las dos pantallas: ahí también se ajusta.
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _fraccionAncho = prefs.getDouble(BarraAncho.keyAnchoHoja));
+  }
+
   void _reintentar() {
     _fallidas.clear();
     setState(() => _errorCarga = false);
@@ -492,7 +530,7 @@ class _VisorScreenState extends State<VisorScreen> {
     _dedosEnPantalla.add(evento.pointer);
     if (_dedosEnPantalla.length == 1) {
       if (_barras.any(
-        (x) => (evento.localPosition.dx - x).abs() <= _anchoToqueBarra / 2,
+        (x) => (evento.localPosition.dx - x).abs() <= BarraAncho.anchoToque / 2,
       )) {
         _inicioDeslizamiento = null;
         return;
@@ -682,7 +720,12 @@ class _VisorScreenState extends State<VisorScreen> {
   // [hojas] van lado a lado: una, o dos en modo libro. Null es una página en
   // blanco: lleva una clave de sol gris tenue, que no distraiga, salvo la
   // primera del himnario ([primeraEnBlanco], a la izquierda del primer par).
-  Widget _construirPagina(List<ui.Image?> hojas, {bool primeraEnBlanco = false}) {
+  // [rutas] son las de esas hojas, para saber dónde van sus botones.
+  Widget _construirPagina(
+    List<ui.Image?> hojas,
+    List<String?> rutas, {
+    bool primeraEnBlanco = false,
+  }) {
     return LayoutBuilder(
       builder: (context, restricciones) {
         final Size vista = restricciones.biggest;
@@ -708,19 +751,25 @@ class _VisorScreenState extends State<VisorScreen> {
           ])
             (
               lado,
-              (borde - _anchoToqueBarra / 2).clamp(
+              (borde - BarraAncho.anchoToque / 2).clamp(
                 0.0,
-                vista.width - _anchoToqueBarra,
+                vista.width - BarraAncho.anchoToque,
               ),
             ),
         ];
         _barras = conBarras
             ? [
                 for (final (_, izquierda) in barras)
-                  izquierda + _anchoToqueBarra / 2,
+                  izquierda + BarraAncho.anchoToque / 2,
               ]
             : const [];
 
+        final double anchoHoja = ancho / hojas.length;
+        final _Lugar lugar = _lugarDeBotones(
+          margen: margen,
+          arriba: (_altoContenido - altoPagina) / 2,
+          anchoHoja: anchoHoja,
+        );
         final Widget visor = InteractiveViewer(
           transformationController: _transformacion,
           constrained: false,
@@ -742,10 +791,15 @@ class _VisorScreenState extends State<VisorScreen> {
                               ? _paginaEnBlanco(
                                   conClave: !(primeraEnBlanco && i == 0),
                                 )
-                              : RawImage(
-                                  image: hoja,
-                                  fit: BoxFit.fill,
-                                  filterQuality: FilterQuality.medium,
+                              : _conBotones(
+                                  rutas[i],
+                                  anchoHoja,
+                                  lugar,
+                                  RawImage(
+                                    image: hoja,
+                                    fit: BoxFit.fill,
+                                    filterQuality: FilterQuality.medium,
+                                  ),
                                 ),
                         ),
                     ],
@@ -767,16 +821,163 @@ class _VisorScreenState extends State<VisorScreen> {
                   left: izquierda,
                   top: 0,
                   bottom: 0,
-                  width: _anchoToqueBarra,
-                  child: _BarraAncho(
+                  width: BarraAncho.anchoToque,
+                  child: BarraAncho(
                     onArrastre: (dx) =>
                         _ajustarAncho(vista, aspecto, lado * dx * 2),
                     onFin: _guardarAncho,
+                    dejaPasar: true,
                   ),
                 ),
+            for (final (int i, String? ruta) in rutas.indexed)
+              for (final _Inicio inicio in _iniciosDe(ruta))
+                if (_flota(inicio, lugar))
+                  _botonFlotante(
+                    inicio,
+                    lugar,
+                    izquierda: margen + anchoHoja * i,
+                    arriba: (_altoContenido - altoPagina) / 2,
+                    anchoHoja: anchoHoja,
+                  ),
           ],
         );
       },
+    );
+  }
+
+  // Los himnos que empiezan en la hoja y se pueden escuchar.
+  List<_Inicio> _iniciosDe(String? ruta) {
+    final int posicion = ruta == null ? -1 : _libro.indexOf(ruta);
+    if (!widget.himnario.reproducible || posicion < 0) return const [];
+    final List<String> partes = DownloadService.claveDe(
+      widget.himnario,
+      ruta!,
+    ).split('_');
+    return [
+      for (final (int i, String parte) in partes.indexed)
+        if (parte.split('-') case [final String numero, '1'])
+          if (i == 0 ? 0.045 : widget.himnario.inicios[int.parse(numero)]
+              case final double centro)
+            (
+              numero: int.parse(numero),
+              centro: centro,
+              primero: i == 0,
+              // Como en el libro, el número va en la orilla de afuera: a la
+              // izquierda en las hojas de la izquierda.
+              numeroALaIzquierda: posicion.isEven,
+            ),
+    ];
+  }
+
+  static double _ladoFlotante(double anchoHoja) =>
+      (anchoHoja * 0.065).clamp(34.0, 46.0);
+
+  // Lo que el botón flotante se mete en la hoja, en anchos de hoja: todas
+  // tienen libre por lo menos 0.032 en cada orilla.
+  static const double _dentro = 0.028;
+
+  // Junto a la hoja si a los lados cabe el botón; si no, encima de ella, como
+  // en el celular parado; y si la hoja llena la pantalla, dentro.
+  _Lugar _lugarDeBotones({
+    required double margen,
+    required double arriba,
+    required double anchoHoja,
+  }) {
+    final double lado = _ladoFlotante(anchoHoja);
+    if (margen + _dentro * anchoHoja >= lado + 4) return _Lugar.alLado;
+    return arriba >= lado + 8 ? _Lugar.encima : _Lugar.dentro;
+  }
+
+  bool _flota(_Inicio inicio, _Lugar lugar) =>
+      lugar == _Lugar.alLado || (lugar == _Lugar.encima && inicio.primero);
+
+  Widget _botonDe(int numero, double lado) => MouseRegion(
+    cursor: SystemMouseCursors.click,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _reproducir(numero),
+      child: Center(child: BotonReproducir(lado: lado)),
+    ),
+  );
+
+  // En el celular el círculo es chico: se puede tocar también a su alrededor.
+  static double _toque(double lado) => math.max(44, lado);
+
+  // El botón que va fuera de la hoja, montado en su orilla a la altura del
+  // número. Al recorrer la hoja, el del primer himno se queda arriba; con zoom
+  // se va con ella, para no tapar las notas.
+  Widget _botonFlotante(
+    _Inicio inicio,
+    _Lugar lugar, {
+    required double izquierda,
+    required double arriba,
+    required double anchoHoja,
+  }) {
+    final double lado = _ladoFlotante(anchoHoja);
+    final double toque = _toque(lado);
+    final bool alLado = lugar == _Lugar.alLado;
+    // Del centro del botón a la orilla de la hoja, hacia adentro.
+    final double adentro = alLado
+        ? _dentro * anchoHoja - lado / 2
+        : 0.045 * anchoHoja + lado / 2;
+    final double orilla = inicio.numeroALaIzquierda
+        ? izquierda
+        : izquierda + anchoHoja;
+    return AnimatedBuilder(
+      animation: _transformacion,
+      builder: (context, boton) {
+        final Matrix4 m = _transformacion.value;
+        final double escala = m.getMaxScaleOnAxis();
+        final double x =
+            m.getTranslation().x +
+            orilla * escala +
+            (inicio.numeroALaIzquierda ? adentro : -adentro);
+        double y =
+            m.getTranslation().y +
+            (alLado ? arriba + inicio.centro * anchoHoja : arriba) * escala -
+            (alLado ? 0 : lado / 2 + 4);
+        final double tope = lado / 2 + 6;
+        if (!_hayZoom && inicio.primero) y = math.max(y, tope);
+        // El del segundo himno no se encima con el que se queda arriba.
+        final bool seVe = inicio.primero || _hayZoom || y > tope + lado + 4;
+        return Positioned(
+          left: x - toque / 2,
+          top: y - toque / 2,
+          width: toque,
+          height: toque,
+          child: Visibility(visible: seVe, child: boton!),
+        );
+      },
+      child: _botonDe(inicio.numero, lado),
+    );
+  }
+
+  // Los botones que no caben fuera de la hoja van dentro, en la esquina
+  // contraria al número. El tamaño y el lugar (en anchos de hoja) están medidos
+  // para no tapar nada en ninguna hoja.
+  Widget _conBotones(String? ruta, double ancho, _Lugar lugar, Widget hoja) {
+    const double lado = 0.07;
+    final double toque = _toque(lado * ancho);
+    final double alrededor = (toque - lado * ancho) / 2;
+    double orilla(int numero) =>
+        (widget.himnario.titulosLargos.contains(numero) ? 0.005 : 0.025) *
+            ancho -
+        alrededor;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        hoja,
+        for (final _Inicio inicio in _iniciosDe(ruta))
+          if (!_flota(inicio, lugar))
+            Positioned(
+              top: (inicio.centro - lado / 2) * ancho - alrededor,
+              left: inicio.numeroALaIzquierda ? null : orilla(inicio.numero),
+              right: inicio.numeroALaIzquierda ? orilla(inicio.numero) : null,
+              width: toque,
+              height: toque,
+              child: _botonDe(inicio.numero, lado * ancho),
+            ),
+      ],
     );
   }
 
@@ -818,6 +1019,7 @@ class _VisorScreenState extends State<VisorScreen> {
         for (final String? ruta in visibles)
           ruta == null ? null : _imagenes[ruta],
       ],
+      visibles,
       // La primera página en blanco del himnario (antes del himno 1) va vacía.
       primeraEnBlanco: _enLibro && _parDe(_rutaActual) == 0,
     );
@@ -965,42 +1167,6 @@ class _VisorScreenState extends State<VisorScreen> {
                   ),
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Barra lateral para ajustar el ancho de la hoja en horizontal: una línea
-/// fina con una agarradera en el centro, y una zona de toque más ancha.
-class _BarraAncho extends StatelessWidget {
-  final void Function(double dx) onArrastre;
-  final VoidCallback onFin;
-
-  const _BarraAncho({required this.onArrastre, required this.onFin});
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = Theme.of(context).colorScheme.outline;
-    return MouseRegion(
-      cursor: SystemMouseCursors.resizeLeftRight,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragUpdate: (detalles) => onArrastre(detalles.delta.dx),
-        onHorizontalDragEnd: (_) => onFin(),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(width: 1.5, color: color.withValues(alpha: 0.35)),
-            Container(
-              width: 8,
-              height: 64,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(4),
-              ),
             ),
           ],
         ),

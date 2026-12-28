@@ -1,0 +1,18 @@
+Sonidos del reproductor
+
+piano/
+  Salamander Grand Piano, de Alexander Holm.
+  Licencia CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+  Muestras tomadas de https://github.com/Tonejs/audio
+
+violin/ viola/ cello/ flute/ clarinet/ trumpet/ french_horn/
+  FluidR3 GM.
+  Licencia CC BY 3.0: https://creativecommons.org/licenses/by/3.0/us/
+  Muestras tomadas de https://github.com/gleitz/midi-js-soundfonts
+
+coro/
+  Musyng Kite (Choir Aahs).
+  Licencia CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+  Muestras tomadas de https://github.com/gleitz/midi-js-soundfonts
+
+Los archivos no se modificaron, solo se cambiaron de carpeta.

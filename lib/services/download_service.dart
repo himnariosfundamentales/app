@@ -31,13 +31,33 @@ class DownloadService {
   static String _keyDescargaCompleta(Himnario himnario) =>
       'descarga_${himnario.id}';
 
-  /// Ruta del asset de una hoja: "34-1" es el himno 34, página 1.
-  static String rutaHoja(Himnario himnario, String clave) =>
-      '${himnario.carpeta}$clave.webp';
+  static const String _prefijoPartitura = 'mya/';
+  static const String _prefijoSonido = 'sonidos/';
 
-  /// Clave de una hoja ("34-1" o "2-2_3-1") a partir de la ruta de su asset.
-  static String claveDe(Himnario himnario, String ruta) =>
-      ruta.substring(himnario.carpeta.length, ruta.length - '.webp'.length);
+  /// Si la clave es de algo del reproductor (una partitura, "mya/34", o un
+  /// sonido, "sonidos/piano/C4") y no de una hoja.
+  static bool esParaEscuchar(String clave) =>
+      clave.startsWith(_prefijoPartitura) || clave.startsWith(_prefijoSonido);
+
+  /// Ruta del asset de una hoja ("34-1" es el himno 34, página 1), de una
+  /// partitura ("mya/34") o de un sonido ("sonidos/piano/C4").
+  static String rutaDe(Himnario himnario, String clave) {
+    if (clave.startsWith(_prefijoSonido)) return 'assets/$clave.mp3';
+    if (clave.startsWith(_prefijoPartitura)) {
+      return '${himnario.carpetaPartituras}${clave.substring(_prefijoPartitura.length)}.mya';
+    }
+    return '${himnario.carpeta}$clave.webp';
+  }
+
+  /// Lo contrario de [rutaDe]: la clave a partir de la ruta del asset.
+  static String claveDe(Himnario himnario, String ruta) {
+    final String sinExtension = ruta.substring(0, ruta.lastIndexOf('.'));
+    if (ruta.endsWith('.mp3')) return sinExtension.substring('assets/'.length);
+    if (ruta.endsWith('.mya')) {
+      return '$_prefijoPartitura${sinExtension.substring(himnario.carpetaPartituras.length)}';
+    }
+    return sinExtension.substring(himnario.carpeta.length);
+  }
 
   /// Manifiesto del himnario, generado por `tool/generar_versiones.py`.
   static String rutaManifiesto(Himnario himnario) =>
@@ -53,10 +73,10 @@ class DownloadService {
     await prefs.setBool(_keyDescargaCompleta(himnario), true);
   }
 
-  /// Baja todas las hojas del himnario. Devuelve cuántas no se pudieron
-  /// descargar (0 = todo bien). Con [huellasPublicadas] ("34-1" → huella),
-  /// las hojas que ya están guardadas e iguales a las publicadas no se
-  /// vuelven a bajar.
+  /// Baja todas las hojas del himnario y lo que usa el reproductor.
+  /// Devuelve cuántos archivos no se pudieron descargar (0 = todo bien). Con
+  /// [huellasPublicadas] ("34-1" → huella), los que ya están guardados e
+  /// iguales a los publicados no se vuelven a bajar.
   static Future<int> descargar(
     Himnario himnario, {
     required void Function(int completadas, int total) onProgreso,
@@ -64,7 +84,7 @@ class DownloadService {
   }) async {
     final List<String> rutas;
     try {
-      rutas = await todasLasRutas(himnario);
+      rutas = await rutasPorDescargar(himnario);
     } catch (e) {
       debugPrint('No se pudo leer la lista de hojas de ${himnario.id}: $e');
       return 1;
@@ -106,6 +126,19 @@ class DownloadService {
   /// como en el libro.
   static Future<List<String>> todasLasRutas(Himnario himnario) async =>
       (await _leer(himnario)).todas;
+
+  /// Lo que se guarda al descargar el himnario: sus hojas y, si se puede
+  /// escuchar, las partituras y los sonidos del reproductor.
+  static Future<List<String>> rutasPorDescargar(Himnario himnario) async => [
+    ...await todasLasRutas(himnario),
+    if (himnario.reproducible)
+      for (final String ruta in (await AssetManifest.loadFromAssetBundle(
+        rootBundle,
+      )).listAssets())
+        if (ruta.startsWith(himnario.carpetaPartituras) ||
+            ruta.startsWith('assets/$_prefijoSonido') && ruta.endsWith('.mp3'))
+          ruta,
+  ];
 
   /// Rutas de las páginas de cada himno, por número.
   static Future<Map<int, List<String>>> paginasPorHimno(

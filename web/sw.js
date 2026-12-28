@@ -12,6 +12,22 @@ const ARCHIVOS_BASE = [
   'favicon.png',
   'icons/Icon-192.png',
   'icons/Icon-512.png',
+  // El reproductor: desde el principio, para que abra sin internet aunque no se haya usado antes.
+  'reproductor/cifrado.js',
+  'reproductor/control.js',
+  'reproductor/cursor.js',
+  'reproductor/estado.js',
+  'reproductor/lectura.js',
+  'reproductor/metronomo.js',
+  'reproductor/partitura.js',
+  'reproductor/principal.js',
+  'reproductor/recorrido.js',
+  'reproductor/reproductor.css',
+  'reproductor/sonidos.js',
+  'reproductor/tiempo.js',
+  'reproductor/voces.js',
+  'reproductor/lib/Tone.js',
+  'reproductor/lib/opensheetmusicdisplay.min.js',
 ];
 
 // Recursos externos con URL versionada: si ya están en caché no cambian.
@@ -54,12 +70,14 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin === self.location.origin) {
-    if (url.pathname.endsWith('/portada.webp')) {
-      // Las portadas pueden cambiar sin que cambie versiones.json: se muestra
-      // la guardada y se revisa en segundo plano para la próxima vez.
+    const esPartitura = url.pathname.endsWith('.mya') && request.cache !== 'reload';
+    if (url.pathname.endsWith('/portada.webp') || esPartitura) {
+      // Las portadas pueden cambiar sin que cambie versiones.json, y las partituras del
+      // reproductor se pueden abrir sin haber descargado el himnario: se usa la guardada
+      // y se revisa en segundo plano para la próxima vez.
       event.respondWith(guardadaYRevisar(event));
-    } else if (url.pathname.includes('/assets/himnarios/')) {
-      // Las hojas no cambian salvo que la app pida la versión nueva
+    } else if (seBajaConLosHimnarios(url)) {
+      // Las hojas y los sonidos no cambian salvo que la app pida la versión nueva
       // ('reload'), cuando versiones.json indica que cambió.
       event.respondWith(
         request.cache === 'reload' ? descargarYGuardar(request) : cachePrimero(request)
@@ -71,6 +89,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cachePrimero(request));
   }
 });
+
+// Se guarda al descargar un himnario o al usarse, aparte de los archivos de la app.
+function seBajaConLosHimnarios(url) {
+  return url.pathname.includes('/assets/himnarios/') || url.pathname.includes('/assets/sonidos/');
+}
 
 function descargarYGuardar(request) {
   return fetch(request).then(async (respuesta) => {
@@ -134,7 +157,7 @@ async function guardadaYRevisar(event) {
 
 // La app pide la versión nueva ("Actualizar", cuando despliegue.txt dice que
 // se publicó otra): se bajan de nuevo todos los archivos de la app guardados
-// (no las hojas de los himnarios) y solo si llegaron todos se reemplazan, para
+// (no las hojas ni los sonidos) y solo si llegaron todos se reemplazan, para
 // no quedar con una mezcla. Uno que ya no existe (404) se borra, salvo los de
 // ARCHIVOS_BASE. Responde 'ok' o el error por el puerto del mensaje.
 self.addEventListener('message', (event) => {
@@ -154,7 +177,7 @@ async function actualizarApp() {
   const urls = new Set(base);
   for (const request of await cache.keys()) {
     const url = new URL(request.url);
-    if (url.origin === self.location.origin && !url.pathname.includes('/assets/himnarios/')) {
+    if (url.origin === self.location.origin && !seBajaConLosHimnarios(url)) {
       urls.add(request.url);
     }
   }

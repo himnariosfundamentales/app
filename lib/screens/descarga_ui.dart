@@ -51,7 +51,9 @@ class DescargaUi {
                   value: total == 0 ? null : hechas / total,
                 ),
                 const SizedBox(height: 12),
-                Text(total == 0 ? 'Preparando...' : '$hechas de $total hojas'),
+                Text(
+                  total == 0 ? 'Preparando...' : '$hechas de $total archivos',
+                ),
                 if (peso != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -100,7 +102,7 @@ class DescargaUi {
         content: Text(
           fallidas == 0
               ? '${himnario.nombreConAfinacion} quedó descargado: ya funciona sin internet.'
-              : 'No se pudieron descargar $fallidas hojas. Revisa tu conexión e '
+              : 'No se pudieron descargar $fallidas archivos. Revisa tu conexión e '
                     'inténtalo de nuevo.',
         ),
       ),

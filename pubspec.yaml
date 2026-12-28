@@ -63,6 +63,7 @@ flutter:
     - assets/decoracion/
     - assets/himnarios/ministerio/
     - assets/himnarios/navidenno/
+    - assets/himnarios/navidenno/mya/
     - assets/himnarios/navidenno_sib/
     - assets/himnarios/navidenno_fa_quinta/
     - assets/himnarios/navidenno_fa/
@@ -71,6 +72,17 @@ flutter:
     - assets/himnarios/navidenno_clave_do/
     - assets/himnarios/selectas/
     - assets/himnarios/majestuoso/
+    - assets/himnarios/majestuoso/mya/
+    - assets/sonidos/LICENCIAS.txt
+    - assets/sonidos/cello/
+    - assets/sonidos/clarinet/
+    - assets/sonidos/coro/
+    - assets/sonidos/flute/
+    - assets/sonidos/french_horn/
+    - assets/sonidos/piano/
+    - assets/sonidos/trumpet/
+    - assets/sonidos/viola/
+    - assets/sonidos/violin/
     - assets/himnarios/majestuoso_sib/
     - assets/himnarios/majestuoso_fa_quinta/
     - assets/himnarios/majestuoso_fa/

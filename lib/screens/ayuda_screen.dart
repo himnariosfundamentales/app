@@ -133,7 +133,7 @@ class AyudaScreen extends StatelessWidget {
                   contenido: [
                     _Subtitulo('Descargar un himnario'),
                     _Punto(
-                      '"Descargar" guarda el himnario en el dispositivo (Himnario Ministerio Musical cerca de 29 MB, Himnario Navideño Bautista 5 MB en cada afinación, Himnario Partituras Selectas menos de 1 MB, Himnario Majestuoso 72 MB y cerca de 17 MB en cada afinación de los instrumentos, Himnario de Gracia 18 MB, Himnario Celebremos su Gloria 69 MB, Himnario Bautista 58 MB, Himnario Popular 46 MB; mejor con Wi-Fi). Después funciona sin internet.',
+                      '"Descargar" guarda el himnario en el dispositivo (Himnario Ministerio Musical cerca de 29 MB, Himnario Navideño Bautista 6 MB en cada afinación, Himnario Partituras Selectas menos de 1 MB, Himnario Majestuoso 66 MB y cerca de 25 MB en cada afinación de los instrumentos, Himnario de Gracia 18 MB, Himnario Celebremos su Gloria 69 MB, Himnario Bautista 58 MB, Himnario Popular 46 MB; mejor con Wi-Fi). Con el Majestuoso y el Navideño se bajan también, una sola vez, los sonidos para escucharlos: 5 MB más. Después funciona sin internet.',
                     ),
                     _Subtitulo(
                       'Verificar descargas (menú ⋮ de la pantalla principal)',
@@ -189,6 +189,9 @@ class AyudaScreen extends StatelessWidget {
                   titulo: 'Acerca de',
                   contenido: [
                     _Punto('Versión ${VersionAppService.version}.'),
+                    _Punto(
+                      'Sonidos: piano Salamander Grand Piano, de Alexander Holm (CC BY 3.0); instrumentos de FluidR3 GM (CC BY 3.0) y coro de Musyng Kite (CC BY-SA 3.0), preparados por el proyecto midi-js-soundfonts.',
+                    ),
                     _Punto(
                       'Los títulos de los himnos que aparecen en las listas de búsqueda se obtuvieron de forma automática, por lo tanto algunos podrían llegar a contener errores.',
                     ),

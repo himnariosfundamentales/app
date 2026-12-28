@@ -16,8 +16,10 @@ class HojaVersion {
   const HojaVersion(this.hash, this.bytes);
 }
 
-/// Contenido de `versiones.json` de un himnario: la versión general y la de
-/// cada hoja ("34-1" es el himno 34, página 1).
+/// Contenido de `versiones.json` de un himnario: la versión general, la de
+/// cada hoja ("34-1" es el himno 34, página 1) y la de lo que
+/// usa el reproductor (partituras y sonidos, ver [DownloadService.rutaDe]). Eso
+/// se publica aparte porque la app de antes de tenerlo lo buscaría como hojas.
 class Manifiesto {
   final String version;
   final Map<String, HojaVersion> hojas;
@@ -27,8 +29,10 @@ class Manifiesto {
   factory Manifiesto.desdeJson(String texto) {
     final Map<String, dynamic> datos =
         jsonDecode(texto) as Map<String, dynamic>;
-    final Map<String, dynamic> archivos =
-        datos['archivos'] as Map<String, dynamic>;
+    final Map<String, dynamic> archivos = {
+      ...datos['archivos'] as Map<String, dynamic>,
+      ...?datos['escuchar'] as Map<String, dynamic>?,
+    };
     return Manifiesto(datos['version'] as String, {
       for (final MapEntry<String, dynamic> hoja in archivos.entries)
         hoja.key: HojaVersion(
@@ -52,9 +56,11 @@ class ActualizacionPendiente {
   final Manifiesto remoto;
   final Manifiesto local;
 
-  /// Hojas por descargar: las nuevas o mejoradas y las que faltan en el
-  /// dispositivo.
+  /// Hojas, partituras y sonidos por descargar: las nuevas o mejoradas y las que faltan
+  /// en el dispositivo.
   final List<String> hojas;
+
+  /// Cuántas hojas faltan en el dispositivo, sin contar lo del reproductor.
   final int faltantes;
   final List<String> eliminadas;
 
@@ -67,7 +73,9 @@ class ActualizacionPendiente {
     required this.eliminadas,
   });
 
-  int get mejoradas => hojas.length - faltantes;
+  int get paraEscuchar => hojas.where(DownloadService.esParaEscuchar).length;
+
+  int get mejoradas => hojas.length - paraEscuchar - faltantes;
 
   int get bytes =>
       hojas.fold(0, (total, clave) => total + remoto.hojas[clave]!.bytes);
@@ -136,19 +144,26 @@ class ActualizacionService {
   }
 
   static String _url(Himnario himnario, String clave) =>
-      RedWeb.urlDeAsset(DownloadService.rutaHoja(himnario, clave));
+      RedWeb.urlDeAsset(DownloadService.rutaDe(himnario, clave));
 
   /// Revisa los himnarios que se pueden usar en este dispositivo: el
   /// principal y los que ya tienen los términos aceptados.
-  static Future<Map<Himnario, Revision>> revisarTodos() async => {
-    for (final Himnario himnario in Catalogo.todos)
-      if (await TerminosService.aceptados(himnario))
-        himnario: await revisar(himnario),
-  };
+  static Future<Map<Himnario, Revision>> revisarTodos() async {
+    final Set<String> yaPendientes = {};
+    return {
+      for (final Himnario himnario in Catalogo.todos)
+        if (await TerminosService.aceptados(himnario))
+          himnario: await _revisar(himnario, yaPendientes),
+    };
+  }
 
   /// Compara las hojas del dispositivo con las publicadas y revisa que no
-  /// falte ninguna de las descargadas.
-  static Future<Revision> revisar(Himnario himnario) async {
+  /// falte ninguna de las descargadas. Las afinaciones de un himnario comparten
+  /// sus partituras, y todos los sonidos: los que ya va a bajar otra ([yaPendientes]) no se repiten.
+  static Future<Revision> _revisar(
+    Himnario himnario,
+    Set<String> yaPendientes,
+  ) async {
     final Manifiesto? remoto = await leerRemoto(himnario);
     if (remoto == null) return const Revision(EstadoRevision.sinConexion);
     final Manifiesto local = await _leerLocal(himnario, remoto);
@@ -160,7 +175,9 @@ class ActualizacionService {
     // Las que esta versión de la app todavía usa no se borran aunque ya no
     // estén publicadas: la app abierta puede ser anterior a la publicación.
     final Set<String> enUso = {
-      for (final String ruta in await DownloadService.todasLasRutas(himnario))
+      for (final String ruta in await DownloadService.rutasPorDescargar(
+        himnario,
+      ))
         DownloadService.claveDe(himnario, ruta),
     };
     final List<String> eliminadas = [
@@ -171,9 +188,34 @@ class ActualizacionService {
     if (!await DownloadService.estaDescargado(himnario)) {
       // Sin la descarga completa solo se borran las hojas viejas que se hayan
       // guardado al verlas; las nuevas bajan la próxima vez que se abran.
-      await _borrar(himnario, [...cambiadas, ...eliminadas]);
+      // Lo del reproductor no: puede tenerlo descargado otra afinación, y el
+      // service worker ya revisa las partituras cada vez que se abren.
+      await _borrar(
+        himnario,
+        [
+          ...cambiadas,
+          ...eliminadas,
+        ].where((clave) => !DownloadService.esParaEscuchar(clave)),
+      );
       await guardarLocal(himnario, remoto);
       return const Revision(EstadoRevision.alDia);
+    }
+
+    // Lo del reproductor pudo llegar con otra afinación o al usarlo: lo que ya
+    // está guardado e igual a lo publicado no se vuelve a bajar.
+    final List<String> paraEscuchar = cambiadas
+        .where(DownloadService.esParaEscuchar)
+        .toList();
+    const int tanda = DownloadService.descargasSimultaneas;
+    for (int i = 0; i < paraEscuchar.length; i += tanda) {
+      await Future.wait(
+        paraEscuchar.skip(i).take(tanda).map((clave) async {
+          final String? huella = await RedWeb.huellaGuardada(
+            _url(himnario, clave),
+          );
+          if (huella == remoto.hojas[clave]!.hash) cambiadas.remove(clave);
+        }),
+      );
     }
 
     // El navegador puede borrar datos si el dispositivo se queda sin espacio.
@@ -189,9 +231,18 @@ class ActualizacionService {
         if (!guardadas[i]) revisadas[i],
     ];
 
-    if (cambiadas.isEmpty && faltantes.isEmpty) {
+    final List<String> pendientes = [
+      for (final String clave in [...cambiadas, ...faltantes])
+        if (!DownloadService.esParaEscuchar(clave) ||
+            yaPendientes.add(_url(himnario, clave)))
+          clave,
+    ];
+
+    if (pendientes.isEmpty) {
       await _borrar(himnario, eliminadas);
-      if (local.version != remoto.version) await guardarLocal(himnario, remoto);
+      if (cambiadas.isEmpty && local.version != remoto.version) {
+        await guardarLocal(himnario, remoto);
+      }
       return const Revision(EstadoRevision.alDia);
     }
     return Revision(
@@ -200,8 +251,10 @@ class ActualizacionService {
         himnario: himnario,
         remoto: remoto,
         local: local,
-        hojas: [...cambiadas, ...faltantes],
-        faltantes: faltantes.length,
+        hojas: pendientes,
+        faltantes: faltantes
+            .where((clave) => !DownloadService.esParaEscuchar(clave))
+            .length,
         eliminadas: eliminadas,
       ),
     );

@@ -12,7 +12,10 @@ enum Afinacion {
   enDo('Do', 'Partituras en Do: voz, piano, guitarra'),
   enSiBemol('Si♭', 'Partituras para instrumentos en Si♭: trompeta, clarinete'),
   enFa('Fa', 'Partituras para instrumentos en Fa: corno francés'),
-  enFaOctavaAbajo('Fa 8va↓', 'Partituras en Fa una octava abajo: corno francés'),
+  enFaOctavaAbajo(
+    'Fa 8va↓',
+    'Partituras en Fa una octava abajo: corno francés',
+  ),
   enMiBemol('Mi♭', 'Partituras para instrumentos en Mi♭: clarinete contrabajo'),
   enMiBemolOctavaArriba('Mi♭ 8va↑', 'Partituras en Mi♭ una octava arriba'),
   claveDeDo('Clave de Do', 'Partituras en clave de Do: viola');
@@ -52,6 +55,9 @@ class Himnario {
   /// Color de su portada: lo llevan sus números en las listas.
   final Color color;
 
+  /// El fondo exacto de la imagen de su portada, si [color] no es igual.
+  final Color? fondoPortada;
+
   final List<Himno> himnos;
 
   /// En modo libro, las hojas (por su clave, como "2-1") que llevan antes una
@@ -64,6 +70,17 @@ class Himnario {
   /// de un himnario, los de la suya.
   final Afinacion afinacion;
 
+  /// Si sus himnos se pueden escuchar: llevan el botón de reproducir su portada
+  /// y la primera hoja de cada himno.
+  final bool reproducible;
+
+  /// A qué altura empieza, en anchos de hoja, cada himno que no empieza arriba
+  /// de su hoja porque la comparte con el anterior.
+  final Map<int, double> inicios;
+
+  /// Los que por su título largo llevan el botón más cerca de la orilla.
+  final Set<int> titulosLargos;
+
   Himnario({
     required this.id,
     required this.nombre,
@@ -73,9 +90,20 @@ class Himnario {
     required this.himnos,
     this.blancosAntes = const {'1-1'},
     this.afinacion = Afinacion.enDo,
+    this.fondoPortada,
+    this.reproducible = false,
+    this.inicios = const {},
+    this.titulosLargos = const {},
   });
 
   String get carpeta => 'assets/himnarios/$id/';
+
+  /// Las partituras encriptadas para el reproductor. Son las mismas para todas las
+  /// afinaciones: el reproductor las transporta.
+  String get carpetaPartituras =>
+      'assets/himnarios/${id.split('_').first}/mya/';
+
+  String rutaPartitura(int numero) => '$carpetaPartituras$numero.mya';
 
   String get portada => '${carpeta}portada.webp';
 

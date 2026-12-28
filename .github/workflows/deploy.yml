@@ -28,11 +28,16 @@ jobs:
 
       - run: flutter pub get
 
+      # Sin la llave la app se publicaría sin poder abrir las partituras.
+      - run: test -n "$LLAVE" || { echo "Falta el secreto LLAVE_PARTITURAS"; exit 1; }
+        env:
+          LLAVE: ${{ secrets.LLAVE_PARTITURAS }}
+
       # --no-web-resources-cdn: canvaskit se sirve desde el propio sitio para
       # que el service worker lo guarde y la app abra sin conexión.
       # DESPLIEGUE y despliegue.txt llevan el mismo commit: si la app abierta
       # ve en despliegue.txt otro distinto al suyo, ofrece actualizarse.
-      - run: flutter build web --release --base-href "/app/" --no-web-resources-cdn --dart-define=DESPLIEGUE=${{ github.sha }}
+      - run: flutter build web --release --base-href "/app/" --no-web-resources-cdn --dart-define=DESPLIEGUE=${{ github.sha }} --dart-define=LLAVE_PARTITURAS=${{ secrets.LLAVE_PARTITURAS }}
       - run: echo -n "${{ github.sha }}" > build/web/despliegue.txt
 
       # versiones.json de cada himnario, con la huella de cada hoja: la app lo

@@ -18,7 +18,7 @@ external JSPromise<JSString> _himnarioActualizar();
 /// segundo plano, que no vuelve a cargar su código por sí sola.
 class VersionAppService {
   /// La que se muestra al final de la Ayuda.
-  static const String version = '2.2.0';
+  static const String version = '2.3.0';
 
   static const String _despliegue = String.fromEnvironment('DESPLIEGUE');
 
@@ -131,7 +131,7 @@ class VersionAppService {
           onProgreso: (hechas, _) => avance.value = _Avance(
             'Bajando los himnos que cambiaron…',
             (base + hechas) / total,
-            '${base + hechas} de $total hojas',
+            '${base + hechas} de $total archivos',
           ),
         );
         anteriores += pendiente.hojas.length;

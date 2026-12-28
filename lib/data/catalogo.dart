@@ -23,6 +23,7 @@ import 'himnos_navidenno_mib.dart';
 import 'himnos_navidenno_mib_8va.dart';
 import 'himnos_popular.dart';
 import 'himnos_selectas.dart';
+import 'inicios_majestuoso.dart';
 
 /// Un himno junto con el himnario al que pertenece.
 class HimnoEncontrado {
@@ -33,6 +34,9 @@ class HimnoEncontrado {
 }
 
 class Catalogo {
+  static const Color _fondoNavidenno = Color(0xFF0C2F0E);
+  static const Color _fondoMajestuoso = Color(0xFF521318);
+
   static final Himnario ministerio = Himnario(
     id: 'ministerio',
     nombre: 'Himnario Ministerio Musical',
@@ -48,7 +52,9 @@ class Catalogo {
     prefijo: 'N',
     incluido: true,
     color: const Color(0xFF16471B),
+    fondoPortada: _fondoNavidenno,
     himnos: himnosNavidenno,
+    reproducible: true,
   );
 
   /// Himnos sueltos para la orquesta, en el formato del Navideño; no piden
@@ -69,8 +75,10 @@ class Catalogo {
     prefijo: 'N',
     incluido: true,
     color: const Color(0xFF16471B),
+    fondoPortada: _fondoNavidenno,
     himnos: himnosNavidennoSib,
     afinacion: Afinacion.enSiBemol,
+    reproducible: true,
   );
 
   /// El Navideño para corno en Fa como se escribe el corno, una 5a arriba de
@@ -81,8 +89,10 @@ class Catalogo {
     prefijo: 'N',
     incluido: true,
     color: const Color(0xFF16471B),
+    fondoPortada: _fondoNavidenno,
     himnos: himnosNavidennoFaQuinta,
     afinacion: Afinacion.enFa,
+    reproducible: true,
   );
 
   /// El Navideño para corno en Fa una octava abajo: una 4a abajo de lo que
@@ -93,8 +103,10 @@ class Catalogo {
     prefijo: 'N',
     incluido: true,
     color: const Color(0xFF16471B),
+    fondoPortada: _fondoNavidenno,
     himnos: himnosNavidennoFa,
     afinacion: Afinacion.enFaOctavaAbajo,
+    reproducible: true,
   );
 
   /// El Navideño transportado para clarinete contrabajo en Mi♭.
@@ -104,8 +116,10 @@ class Catalogo {
     prefijo: 'N',
     incluido: true,
     color: const Color(0xFF16471B),
+    fondoPortada: _fondoNavidenno,
     himnos: himnosNavidennoMib,
     afinacion: Afinacion.enMiBemol,
+    reproducible: true,
   );
 
   /// El Navideño en Mi♭ una octava arriba.
@@ -115,8 +129,10 @@ class Catalogo {
     prefijo: 'N',
     incluido: true,
     color: const Color(0xFF16471B),
+    fondoPortada: _fondoNavidenno,
     himnos: himnosNavidennoMib8va,
     afinacion: Afinacion.enMiBemolOctavaArriba,
+    reproducible: true,
   );
 
   /// El Navideño en clave de Do (las 4 voces, sin transportar), para viola.
@@ -126,8 +142,10 @@ class Catalogo {
     prefijo: 'N',
     incluido: true,
     color: const Color(0xFF16471B),
+    fondoPortada: _fondoNavidenno,
     himnos: himnosNavidennoClaveDo,
     afinacion: Afinacion.claveDeDo,
+    reproducible: true,
   );
 
   // Del 1 al 275 cada himno empieza en hoja nueva (el libro impreso comparte
@@ -155,8 +173,12 @@ class Catalogo {
     prefijo: 'M',
     incluido: false,
     color: const Color(0xFF501018),
+    fondoPortada: _fondoMajestuoso,
     himnos: himnosMajestuoso,
     blancosAntes: _blancosMajestuoso,
+    reproducible: true,
+    titulosLargos: titulosLargosMajestuoso,
+    inicios: iniciosMajestuoso,
   );
 
   /// El Majestuoso transportado para trompeta en Si♭ (del 1 al 200).
@@ -166,9 +188,12 @@ class Catalogo {
     prefijo: 'M',
     incluido: false,
     color: const Color(0xFF501018),
+    fondoPortada: _fondoMajestuoso,
     himnos: himnosMajestuosoSib,
     blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enSiBemol,
+    reproducible: true,
+    titulosLargos: titulosLargosMajestuoso,
   );
 
   /// El Majestuoso transportado para corno en Fa como se escribe el corno, una
@@ -179,9 +204,12 @@ class Catalogo {
     prefijo: 'M',
     incluido: false,
     color: const Color(0xFF501018),
+    fondoPortada: _fondoMajestuoso,
     himnos: himnosMajestuosoFaQuinta,
     blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enFa,
+    reproducible: true,
+    titulosLargos: titulosLargosMajestuoso,
   );
 
   /// El Majestuoso para corno en Fa una octava abajo, una 4a abajo de lo que
@@ -192,9 +220,12 @@ class Catalogo {
     prefijo: 'M',
     incluido: false,
     color: const Color(0xFF501018),
+    fondoPortada: _fondoMajestuoso,
     himnos: himnosMajestuosoFa,
     blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enFaOctavaAbajo,
+    reproducible: true,
+    titulosLargos: titulosLargosMajestuoso,
   );
 
   /// El Majestuoso transportado para clarinete contrabajo en Mi♭ (del 1 al
@@ -205,9 +236,12 @@ class Catalogo {
     prefijo: 'M',
     incluido: false,
     color: const Color(0xFF501018),
+    fondoPortada: _fondoMajestuoso,
     himnos: himnosMajestuosoMib,
     blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enMiBemol,
+    reproducible: true,
+    titulosLargos: titulosLargosMajestuoso,
   );
 
   /// El Majestuoso en Mi♭ una octava arriba (del 1 al 200).
@@ -217,9 +251,12 @@ class Catalogo {
     prefijo: 'M',
     incluido: false,
     color: const Color(0xFF501018),
+    fondoPortada: _fondoMajestuoso,
     himnos: himnosMajestuosoMib8va,
     blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.enMiBemolOctavaArriba,
+    reproducible: true,
+    titulosLargos: titulosLargosMajestuoso,
   );
 
   /// El Majestuoso en clave de Do (las 4 voces, sin transportar), para viola
@@ -230,9 +267,12 @@ class Catalogo {
     prefijo: 'M',
     incluido: false,
     color: const Color(0xFF501018),
+    fondoPortada: _fondoMajestuoso,
     himnos: himnosMajestuosoClaveDo,
     blancosAntes: _blancosMajestuoso,
     afinacion: Afinacion.claveDeDo,
+    reproducible: true,
+    titulosLargos: titulosLargosMajestuoso,
   );
 
   static final Himnario gracia = Himnario(
