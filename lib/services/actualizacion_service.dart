@@ -90,6 +90,25 @@ class Revision {
   const Revision(this.estado, [this.pendiente]);
 }
 
+/// Lo que hay en el dispositivo al revisar los himnarios. Se consulta una sola
+/// vez para todos: son hasta veinte, con miles de archivos, y las afinaciones
+/// comparten las partituras y los sonidos.
+class _Guardado {
+  final Set<String> _urls;
+  final Map<String, Future<String?>> _huellas = {};
+
+  _Guardado(this._urls);
+
+  static Future<_Guardado> leer() async =>
+      _Guardado(await RedWeb.urlsGuardadas());
+
+  bool contiene(String url) => _urls.contains(RedWeb.urlDelSitio(url));
+
+  Future<String?> huella(String url) => _huellas[url] ??= contiene(url)
+      ? RedWeb.huellaGuardada(url)
+      : Future.value(null);
+}
+
 class ActualizacionService {
   static String _keyManifiestoLocal(Himnario himnario) =>
       'manifiesto_hf_${himnario.id}';
@@ -120,10 +139,11 @@ class ActualizacionService {
   static Future<Manifiesto> _leerLocal(
     Himnario himnario,
     Manifiesto remoto,
+    _Guardado guardado,
   ) async {
     final prefs = await SharedPreferences.getInstance();
-    final String? guardado = prefs.getString(_keyManifiestoLocal(himnario));
-    if (guardado != null) return Manifiesto.desdeJson(guardado);
+    final String? registro = prefs.getString(_keyManifiestoLocal(himnario));
+    if (registro != null) return Manifiesto.desdeJson(registro);
 
     final Map<String, HojaVersion> hojas = {};
     final List<String> claves = remoto.hojas.keys.toList();
@@ -131,7 +151,7 @@ class ActualizacionService {
     for (int i = 0; i < claves.length; i += tanda) {
       final List<String> lote = claves.skip(i).take(tanda).toList();
       final List<String?> huellas = await Future.wait(
-        lote.map((clave) => RedWeb.huellaGuardada(_url(himnario, clave))),
+        lote.map((clave) => guardado.huella(_url(himnario, clave))),
       );
       for (int j = 0; j < lote.length; j++) {
         final String? huella = huellas[j];
@@ -149,11 +169,24 @@ class ActualizacionService {
   /// Revisa los himnarios que se pueden usar en este dispositivo: el
   /// principal y los que ya tienen los términos aceptados.
   static Future<Map<Himnario, Revision>> revisarTodos() async {
+    final List<Himnario> himnarios = [
+      for (final Himnario himnario in Catalogo.todos)
+        if (await TerminosService.aceptados(himnario)) himnario,
+    ];
+    final List<Manifiesto?> remotos = await Future.wait(
+      himnarios.map(leerRemoto),
+    );
+    if (remotos.every((remoto) => remoto == null)) {
+      return {
+        for (final Himnario himnario in himnarios)
+          himnario: const Revision(EstadoRevision.sinConexion),
+      };
+    }
+    final _Guardado guardado = await _Guardado.leer();
     final Set<String> yaPendientes = {};
     return {
-      for (final Himnario himnario in Catalogo.todos)
-        if (await TerminosService.aceptados(himnario))
-          himnario: await _revisar(himnario, yaPendientes),
+      for (final (int i, Himnario himnario) in himnarios.indexed)
+        himnario: await _revisar(himnario, remotos[i], guardado, yaPendientes),
     };
   }
 
@@ -162,11 +195,12 @@ class ActualizacionService {
   /// sus partituras, y todos los sonidos: los que ya va a bajar otra ([yaPendientes]) no se repiten.
   static Future<Revision> _revisar(
     Himnario himnario,
+    Manifiesto? remoto,
+    _Guardado guardado,
     Set<String> yaPendientes,
   ) async {
-    final Manifiesto? remoto = await leerRemoto(himnario);
     if (remoto == null) return const Revision(EstadoRevision.sinConexion);
-    final Manifiesto local = await _leerLocal(himnario, remoto);
+    final Manifiesto local = await _leerLocal(himnario, remoto, guardado);
 
     final Set<String> cambiadas = {
       for (final MapEntry<String, HojaVersion> hoja in remoto.hojas.entries)
@@ -210,25 +244,18 @@ class ActualizacionService {
     for (int i = 0; i < paraEscuchar.length; i += tanda) {
       await Future.wait(
         paraEscuchar.skip(i).take(tanda).map((clave) async {
-          final String? huella = await RedWeb.huellaGuardada(
-            _url(himnario, clave),
-          );
+          final String? huella = await guardado.huella(_url(himnario, clave));
           if (huella == remoto.hojas[clave]!.hash) cambiadas.remove(clave);
         }),
       );
     }
 
     // El navegador puede borrar datos si el dispositivo se queda sin espacio.
-    final List<String> revisadas = [
-      for (final String clave in remoto.hojas.keys)
-        if (!cambiadas.contains(clave)) clave,
-    ];
-    final List<bool> guardadas = await RedWeb.estanGuardadas([
-      for (final String clave in revisadas) _url(himnario, clave),
-    ]);
     final List<String> faltantes = [
-      for (int i = 0; i < revisadas.length; i++)
-        if (!guardadas[i]) revisadas[i],
+      for (final String clave in remoto.hojas.keys)
+        if (!cambiadas.contains(clave) &&
+            !guardado.contiene(_url(himnario, clave)))
+          clave,
     ];
 
     final List<String> pendientes = [

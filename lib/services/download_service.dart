@@ -114,10 +114,11 @@ class DownloadService {
     if (fallidas > 0) return fallidas;
     // Solo cuenta como descargado si todas las hojas quedaron guardadas en el
     // dispositivo (sin HTTPS, por ejemplo, el navegador no deja guardar nada).
-    final List<bool> guardadas = await RedWeb.estanGuardadas([
-      for (final String ruta in rutas) RedWeb.urlDeAsset(ruta),
-    ]);
-    final int sinGuardar = guardadas.where((guardada) => !guardada).length;
+    final Set<String> guardadas = await RedWeb.urlsGuardadas();
+    final int sinGuardar = rutas
+        .map((ruta) => RedWeb.urlDelSitio(RedWeb.urlDeAsset(ruta)))
+        .where((url) => !guardadas.contains(url))
+        .length;
     if (sinGuardar == 0) await marcarDescargaCompleta(himnario);
     return sinGuardar;
   }

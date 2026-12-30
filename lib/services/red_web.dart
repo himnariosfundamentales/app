@@ -126,21 +126,19 @@ class RedWeb {
     }
   }
 
-  /// Cuáles de [urls] están guardadas en el dispositivo, con una sola consulta
-  /// a la caché: preguntar por cientos de hojas de a una era lento.
-  static Future<List<bool>> estanGuardadas(List<String> urls) async {
-    Set<String> guardadas = {};
+  /// Las direcciones completas (ver [urlDelSitio]) de todo lo guardado en el
+  /// dispositivo, con una sola consulta a la caché: preguntar por cientos de
+  /// hojas de a una era lento.
+  static Future<Set<String>> urlsGuardadas() async {
     try {
       final web.Cache cache = await web.window.caches.open(_cache).toDart;
-      guardadas = {
+      return {
         for (final web.Request request in (await cache.keys().toDart).toDart)
           request.url,
       };
-    } catch (_) {}
-    // La caché las devuelve completas; las de los assets son relativas.
-    return [
-      for (final String url in urls) guardadas.contains(urlDelSitio(url)),
-    ];
+    } catch (_) {
+      return {};
+    }
   }
 
   static Future<void> borrarGuardados(Iterable<String> urls) async {

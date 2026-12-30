@@ -132,7 +132,7 @@ export function prepararCoro() {
     baseUrl: SONIDOS + "coro/",
     attack: 0.06,
     release: 0.5,
-    volume: 4,
+    volume: 1,
     onerror: () => {
       opciones.canto = false;
       estado("No se pudieron cargar los sonidos del coro");
