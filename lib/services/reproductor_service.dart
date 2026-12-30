@@ -20,6 +20,9 @@ extension type _Motor(JSObject _) implements JSObject {
   external void desmontar();
   external JSPromise abrir(String direccion, String llave, String nombre);
   external void elegir(String nombre, JSAny valor);
+  external void restablecer(String grupo);
+  external void ponerAfinacion(String afinacion, int octava);
+  external void ponerAjustes(double pixeles);
   external JSPromise reproducirOPausar();
   external void detener(bool cortarSonido);
   external void ponerAncho(double pixeles, double aspecto);
@@ -28,6 +31,10 @@ extension type _Motor(JSObject _) implements JSObject {
 }
 
 enum Reproduccion { detenido, sonando, pausa }
+
+/// Los grupos de los ajustes, con los nombres de `deFabrica` en
+/// web/reproductor/estado.js.
+enum GrupoAjustes { tempo, sonido, queSeToca, partitura }
 
 enum ErrorReproductor {
   sinPartitura('Este himno todavía no se puede escuchar'),
@@ -61,6 +68,9 @@ class EstadoReproductor {
   final bool separaVoces;
   final bool tieneIntroduccion;
 
+  /// Los grupos de los ajustes que no están en sus valores de siempre.
+  final Set<String> _cambiados;
+
   final Map<String, dynamic> _opciones;
 
   const EstadoReproductor({
@@ -72,6 +82,7 @@ class EstadoReproductor {
     this.voces = const ['S', 'A', 'T', 'B'],
     this.separaVoces = false,
     this.tieneIntroduccion = false,
+    this._cambiados = const {},
     this._opciones = const {},
   });
 
@@ -89,6 +100,7 @@ class EstadoReproductor {
       voces: (datos['voces'] as List).cast<String>(),
       separaVoces: datos['separaVoces'],
       tieneIntroduccion: datos['tieneIntroduccion'],
+      cambiados: (datos['cambiados'] as List).cast<String>().toSet(),
       opciones: datos['opciones'],
     );
   }
@@ -101,8 +113,9 @@ class EstadoReproductor {
   bool get introduccion => _opciones['introduccion'] ?? false;
   bool get letra => _opciones['letra'] ?? true;
   bool get canto => _opciones['canto'] ?? true;
-  bool get metronomo => _opciones['metronomo'] ?? true;
+  bool get metronomo => _opciones['metronomo'] ?? false;
   bool get metronomoVisible => _opciones['metronomoVisible'] ?? false;
+  bool cambiado(GrupoAjustes grupo) => _cambiados.contains(grupo.name);
   bool vozActiva(String voz) => _opciones['voces']?[voz] ?? true;
 }
 
@@ -161,8 +174,7 @@ class ReproductorService {
       Afinacion.enMiBemolOctavaArriba => ('-3', 12),
       Afinacion.claveDeDo => ('claveDeDo', 0),
     };
-    elegir('afinacion', escrita.toJS);
-    elegir('octava', octava.toJS);
+    _motor?.ponerAfinacion(escrita, octava);
   }
 
   Future<void> abrir(Himnario himnario, Himno himno) async {
@@ -177,6 +189,12 @@ class ReproductorService {
 
   /// [nombre] es el de la opción en web/reproductor/estado.js, o una voz.
   void elegir(String nombre, JSAny valor) => _motor?.elegir(nombre, valor);
+
+  /// Regresa ese grupo de los ajustes a sus valores de siempre.
+  void restablecer(GrupoAjustes grupo) => _motor?.restablecer(grupo.name);
+
+  /// Lo que tapan los ajustes a la derecha: el metrónomo se hace a un lado.
+  void ponerAjustes(double ancho) => _motor?.ponerAjustes(ancho);
 
   Future<void> reproducirOPausar() async => _motor?.reproducirOPausar().toDart;
 

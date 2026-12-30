@@ -855,7 +855,10 @@ class _VisorScreenState extends State<VisorScreen> {
     ).split('_');
     return [
       for (final (int i, String parte) in partes.indexed)
-        if (parte.split('-') case [final String numero, '1'])
+        if (parte.split('-') case [
+          final String numero,
+          '1',
+        ] when widget.himnario.sePuedeEscuchar(int.parse(numero)))
           if (i == 0 ? 0.045 : widget.himnario.inicios[int.parse(numero)]
               case final double centro)
             (

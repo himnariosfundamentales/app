@@ -1,5 +1,5 @@
 // Junta las piezas: abre himnos, atiende lo que se elige en la app y toca.
-import { avisar, escuchar, estado, opciones, trabajo } from "./estado.js";
+import { avisar, deFabrica, escuchar, estado, opciones, trabajo } from "./estado.js";
 import {
   abrirVoces, conClaveDeDo, enClaveDeDo, leerXml, partituraPorVoces, TODAS, todasLasVoces,
   vocesDeLaPartitura, vozActiva, xmlDeVocesActivas,
@@ -12,13 +12,13 @@ import { COLOR_DE_INTRODUCCION, colorDeEstrofa, moverCursor, olvidarPosicion, pi
 import { cuentaDeEntrada, duracionActiva, himno, leerHimno, pulsosDeEnlace, pulsosDelCompas } from "./lectura.js";
 import { cambiarInstrumento, clic, CLICS, coro, instrumento, prepararCoro } from "./sonidos.js";
 import {
-  acomodarCuadro, descansarMetronomo, mostrarCuadro, mostrarPulso, pintarCuadro, ponerMetronomo, quitarArranque,
+  acomodarCuadro, descansarMetronomo, mostrarCuadro, mostrarPulso, pintarCuadro, ponerMetronomo, quitarArranque, quitarMetronomo,
 } from "./metronomo.js";
 import { aTicks, dibujo, transporte } from "./tiempo.js";
 import { descifrar } from "./cifrado.js";
 import { leerMarcas, tramosDeEstrofa } from "./recorrido.js";
 
-let raiz = null; // lo que ocupa el reproductor en la pantalla: la hoja, que se desplaza, y el metrónomo encima
+let raiz = null; // lo que ocupa el reproductor en la pantalla: la hoja, que se desplaza
 let hoja = null;
 let vigia = null;
 let partituraXml = ""; // el himno abierto, completo
@@ -68,6 +68,7 @@ export function desmontar() {
   clearTimeout(esperaRedibujo);
   vigia.disconnect();
   soltarHoja();
+  quitarMetronomo();
   raiz.replaceChildren();
   partituraXml = "";
   raiz = hoja = vigia = null;
@@ -87,6 +88,8 @@ export function recorrer(direccion) {
   mesa.scrollTop += direccion * mesa.clientHeight * 0.9;
   return Math.abs(mesa.scrollTop - antes) > 1;
 }
+// El ancho que tapan los ajustes de la app.
+export { apartarCuadro as ponerAjustes } from "./metronomo.js";
 // Con un menú de la app encima, los toques son para él.
 export function dejarTocar(si) { raiz?.style.setProperty("pointer-events", si ? "" : "none"); }
 
@@ -197,10 +200,11 @@ export async function abrir(direccion, llave, nombre) {
   const voces = vocesDeLaPartitura();
   if (!voces.some(vozActiva)) voces.forEach((voz) => { opciones.voces[voz] = true; }); // la única activa no está en este himno
   leerHimno();
-  opciones.introduccion = himno.intro.length > 0;
-  opciones.estrofas = himno.estrofas;
+  deFabrica.queSeToca = { introduccion: himno.intro.length > 0, estrofas: himno.estrofas };
+  Object.assign(opciones, deFabrica.queSeToca);
   ponerEstado("detenido");
-  ponerTempo(osmd.Sheet.HasBPMInfo ? Math.round(osmd.Sheet.DefaultStartTempoInBpm) : 80);
+  deFabrica.tempo.tempo = osmd.Sheet.HasBPMInfo ? Math.round(osmd.Sheet.DefaultStartTempoInBpm) : 80;
+  ponerTempo(deFabrica.tempo.tempo);
   olvidarPosicion();
   reponerCursor();
   pintarCursor(colorInicial());
@@ -236,6 +240,31 @@ export function elegir(nombre, valor) {
   avisar();
 }
 
+// Cómo se escribe la partitura en el himnario abierto: en Si♭, en Fa...
+export function ponerAfinacion(afinacion, octava) {
+  Object.assign(deFabrica.partitura, { afinacion, octava });
+  Object.assign(opciones, { afinacion, octava });
+  cambiarTransporte();
+  avisar();
+}
+
+// Regresa un grupo de los ajustes a sus valores de siempre.
+export function restablecer(grupo) {
+  if (grupo === "queSeToca" && trabajo.reproduciendo !== "detenido") return;
+  const faltanVoces = Object.values(opciones.voces).includes(false);
+  Object.assign(opciones, structuredClone(deFabrica[grupo]));
+  if (grupo === "tempo") {
+    ponerTempo(opciones.tempo);
+    mostrarCuadro();
+  } else if (grupo === "sonido") {
+    if (faltanVoces && partituraPorVoces) mostrarVoces();
+    if (opciones.canto) prepararCoro();
+    cambiarInstrumento().then(() => avisar());
+  } else if (grupo === "partitura") cambiarTransporte();
+  else if (himno.pasos.length) pintarCursor(colorInicial());
+  avisar();
+}
+
 const colorInicial = () => armarPrograma()[0].color; // detenido, el cursor ya tiene el color de lo primero que sonará
 function armarPrograma() {
   const partes = [];
@@ -246,7 +275,9 @@ function armarPrograma() {
   for (let i = 1; i <= estrofas; i++) {
     for (const [primero, ultimo] of tramosDeEstrofa(i, estrofas)) {
       const hasta = himno.compases[ultimo + 1]?.inicio ?? himno.fin;
-      partes.push({ desde: himno.compases[primero].inicio, hasta, nombre: `Estrofa ${i} de ${estrofas}`, color: colorDeEstrofa(i), conCanto: true });
+      const inicio = himno.compases[primero].inicio;
+      const desde = himno.introPropia ? Math.max(inicio, himno.canta) : inicio;
+      partes.push({ desde, hasta, nombre: `Estrofa ${i} de ${estrofas}`, color: colorDeEstrofa(i), conCanto: true });
     }
   }
   return partes;

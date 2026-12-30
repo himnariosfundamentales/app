@@ -1,6 +1,6 @@
 // Lo que se elige en la app y lo que el motor le cuenta a la app.
 export const opciones = {
-  tempo: 80,
+  tempo: 80, // el del himno, al abrirlo
   afinacion: "0", // semitonos que se transporta lo escrito, o "claveDeDo"
   octava: 0, // también en semitonos: 12, 0 o -12
   instrumento: "piano",
@@ -9,9 +9,19 @@ export const opciones = {
   estrofas: 1,
   letra: true,
   canto: true,
-  metronomo: true, // si suena
+  metronomo: false, // si suena
   metronomoVisible: false, // si se ve su cuadro; solo cuando suena
 };
+
+// Lo que se puede restablecer en cada grupo de los ajustes, y a qué valor. Al abrir un himno se anotan los suyos, y la afinación, la del himnario.
+export const deFabrica = {
+  tempo: { tempo: 80, metronomo: opciones.metronomo, metronomoVisible: opciones.metronomoVisible },
+  sonido: { voces: { ...opciones.voces }, instrumento: opciones.instrumento, canto: opciones.canto },
+  queSeToca: { introduccion: true, estrofas: 1 },
+  partitura: { letra: opciones.letra, afinacion: "0", octava: 0 },
+};
+const gruposCambiados = () => Object.keys(deFabrica).filter((grupo) =>
+  Object.entries(deFabrica[grupo]).some(([nombre, valor]) => JSON.stringify(opciones[nombre]) !== JSON.stringify(valor)));
 
 // reproduciendo: detenido | sonando | pausa. cargando: al abrir un himno; al terminar se dibuja con lo que esté elegido.
 export const trabajo = { redibujando: false, cargando: false, reproduciendo: "detenido" };
@@ -21,7 +31,7 @@ let avisarALaApp = null;
 export function escuchar(funcion) { avisarALaApp = funcion; }
 export function avisar(cambios = {}) {
   Object.assign(paraLaApp, cambios);
-  avisarALaApp?.(JSON.stringify({ ...paraLaApp, estado: trabajo.reproduciendo, opciones }));
+  avisarALaApp?.(JSON.stringify({ ...paraLaApp, estado: trabajo.reproduciendo, opciones, cambiados: gruposCambiados() }));
 }
 export const estado = (mensaje) => avisar({ mensaje });
 export const mensajeActual = () => paraLaApp.mensaje;

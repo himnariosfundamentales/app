@@ -177,6 +177,7 @@ class Catalogo {
     himnos: himnosMajestuoso,
     blancosAntes: _blancosMajestuoso,
     reproducible: true,
+    ultimoReproducible: 275,
     titulosLargos: titulosLargosMajestuoso,
     inicios: iniciosMajestuoso,
   );

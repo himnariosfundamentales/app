@@ -8,13 +8,18 @@ export const himno = {
   pasos: [], // [{ t, notas: [{ nota, duracion, porVoz: { S: duracion, ... } }] }]
   fin: 0, // donde termina la última nota
   intro: [], // sus tramos: [{ desde, hasta }]; vacío si el himno no marca la introducción
+  canta: 0, // donde empieza la letra
+  introPropia: false, // si la introducción son compases sin letra al principio, que no son parte de las estrofas
   estrofas: 1,
 };
 export function leerHimno() {
-  const { pasos, compases, estrofas } = leerPartitura();
-  Object.assign(himno, { pasos, compases, estrofas });
+  const { pasos, compases, estrofas, canta } = leerPartitura();
+  Object.assign(himno, { pasos, compases, estrofas, canta });
   himno.fin = Math.max(0, ...pasos.map((p) => p.t + Math.max(0, ...p.notas.map((n) => n.duracion))));
   himno.intro = leerIntroduccion();
+  const primera = himno.intro[0];
+  himno.introPropia = Boolean(primera) && primera.desde < himno.canta - 1e-9 && primera.cierre <= himno.canta + 1e-9;
+  if (himno.introPropia) primera.hasta = himno.canta;
 }
 
 // Un primer compás incompleto es anacrusa: ocupa el final del compás. Más adelante, un compás partido en dos sigue donde quedó.
@@ -67,7 +72,7 @@ export function cuentaDeEntrada(desde) {
   const primero = himno.compases.findLast((c) => c.inicio <= desde + 1e-9);
   const entra = primero.entra + desde - primero.inicio;
   const segundo = entra > 1e-9 ? pulsosDelCompas(primero, 0, entra).map((p) => ({ ...p, en: p.en + primero.compas })) : [];
-  const soloCuenta = pulsosDelCompas(primero, 0, primero.compas).map((p) => ({ ...p, entrada: true }));
+  const soloCuenta = pulsosDelCompas(primero, 0, primero.compas);
   return { duracion: primero.compas + entra, pulsos: [...soloCuenta, ...segundo] }; // en el segundo ya entra la música
 }
 
@@ -92,12 +97,14 @@ function leerPartitura() {
   const versos = new Set();
   const compases = [];
   const numerosDeEstrofa = new Set();
+  let canta = null;
   while (!it.EndReached) {
     anotarCompas(compases, it);
     const notas = new Map(); // un unísono entre voces suena una sola vez
     for (const entrada of it.CurrentVoiceEntries) {
       for (const verso of entrada.LyricsEntries.keys()) {
         versos.add(verso);
+        canta ??= it.CurrentEnrolledTimestamp.RealValue;
         const numero = /^\s*(\d+)\s*\./.exec(entrada.LyricsEntries.getValue(verso).Text);
         if (numero) numerosDeEstrofa.add(Number(numero[1]));
       }
@@ -122,7 +129,7 @@ function leerPartitura() {
   }
   // Las estrofas que trae la hoja: si solo viene la 5, es una.
   const estrofas = partituraPorVoces?.vozDeRenglon ? 1 : numerosDeEstrofa.size || versos.size || 1;
-  return { pasos: resultado, compases, estrofas };
+  return { pasos: resultado, compases, estrofas, canta: canta ?? 0 };
 }
 
 // La introducción es lo que está entre las marcas ┌ y ┐ escritas sobre el pentagrama. Puede venir en varios tramos.
@@ -157,5 +164,5 @@ function tramoDeIntroduccion(apertura, cierre) {
     if (paso.t > cierre + 1e-9) break;
     for (const n of paso.notas) hasta = Math.max(hasta, paso.t + n.duracion);
   }
-  return { desde, hasta };
+  return { desde, hasta, cierre };
 }

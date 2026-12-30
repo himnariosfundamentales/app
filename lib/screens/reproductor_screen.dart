@@ -58,7 +58,7 @@ class _ReproductorScreenState extends State<ReproductorScreen>
   Offset? _inicioDeslizamiento;
   DateTime? _ultimaTecla;
 
-  List<Himno> get _himnos => widget.himnario.himnosPorNumero;
+  List<Himno> get _himnos => widget.himnario.himnosReproducibles;
   int get _indice => _himnos.indexOf(_himno);
 
   @override
@@ -76,7 +76,6 @@ class _ReproductorScreenState extends State<ReproductorScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final bool tapa = MediaQuery.sizeOf(context).width < 600;
-    if (tapa == _panelTapaLaHoja) return;
     _panelTapaLaHoja = tapa;
     _dejarTocar();
   }
@@ -340,8 +339,8 @@ class _ReproductorScreenState extends State<ReproductorScreen>
   double _anchoPanel(double disponible) =>
       math.min(PanelAjustes.ancho, disponible * 0.85);
 
-  // En el celular parado el panel tapa casi toda la hoja: tocar fuera lo
-  // cierra. En lo demás se puede seguir usando la hoja con el panel abierto.
+  // En el celular parado el panel tapa casi toda la hoja, que se oscurece. En lo
+  // demás la rueda la sigue moviendo con el panel abierto.
   bool _panelTapaLaHoja = false;
 
   void _alternarPanel() {
@@ -349,8 +348,26 @@ class _ReproductorScreenState extends State<ReproductorScreen>
     _dejarTocar();
   }
 
-  void _dejarTocar({bool menuAbierto = false}) => _reproductor.dejarTocar(
-    !menuAbierto && !(_panelTapaLaHoja && _panel.isForwardOrCompleted),
+  void _dejarTocar({bool menuAbierto = false}) {
+    final bool abierto = _panel.isForwardOrCompleted;
+    _reproductor.dejarTocar(!menuAbierto && !(_panelTapaLaHoja && abierto));
+    _reproductor.ponerAjustes(
+      abierto ? _anchoPanel(MediaQuery.sizeOf(context).width) : 0,
+    );
+  }
+
+  // Con el panel abierto, tocar cualquier cosa fuera de él solo lo cierra.
+  Widget _cierraElPanel(Widget barra) => AnimatedBuilder(
+    animation: _panel,
+    builder: (context, barra) {
+      final bool abierto = _panel.isForwardOrCompleted;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: abierto ? _alternarPanel : null,
+        child: AbsorbPointer(absorbing: abierto, child: barra),
+      );
+    },
+    child: barra,
   );
 
   List<Widget> _construirPanel(double disponible) {
@@ -358,14 +375,16 @@ class _ReproductorScreenState extends State<ReproductorScreen>
     final double abierto = Curves.easeOut.transform(_panel.value);
     final double ancho = _anchoPanel(disponible);
     return [
-      if (_panelTapaLaHoja)
+      if (_panel.isForwardOrCompleted || _panelTapaLaHoja)
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _alternarPanel,
-            child: ColoredBox(
-              color: Colors.black.withValues(alpha: 0.3 * abierto),
-            ),
+            onTap: _panel.isForwardOrCompleted ? _alternarPanel : null,
+            child: _panelTapaLaHoja
+                ? ColoredBox(
+                    color: Colors.black.withValues(alpha: 0.3 * abierto),
+                  )
+                : null,
           ),
         ),
       Positioned(
@@ -416,40 +435,48 @@ class _ReproductorScreenState extends State<ReproductorScreen>
   Widget build(BuildContext context) {
     final String etiqueta = widget.himnario.etiqueta(_himno.numero);
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Volver a la hoja',
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          children: [
-            Text(
-              'Himno #$etiqueta',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: _cierraElPanel(
+          AppBar(
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              tooltip: 'Volver a la hoja',
+              onPressed: () => Navigator.pop(context),
             ),
-            ValueListenableBuilder(
-              valueListenable: _reproductor.estado,
-              builder: (context, estado, _) => _construirEstado(estado),
+            title: Column(
+              children: [
+                Text(
+                  'Himno #$etiqueta',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                  ),
+                ),
+                ValueListenableBuilder(
+                  valueListenable: _reproductor.estado,
+                  builder: (context, estado, _) => _construirEstado(estado),
+                ),
+              ],
             ),
-          ],
-        ),
-        centerTitle: true,
-        // Que no cambie de color al recorrer los ajustes.
-        notificationPredicate: (_) => false,
-        actions: [
-          AnimatedBuilder(
-            animation: _panel,
-            builder: (context, icono) => IconButton(
-              icon: icono!,
-              isSelected: _panel.isForwardOrCompleted,
-              tooltip: 'Ajustes',
-              onPressed: _alternarPanel,
-            ),
-            child: const IconoAjustes(),
+            centerTitle: true,
+            // Que no cambie de color al recorrer los ajustes.
+            notificationPredicate: (_) => false,
+            actions: [
+              AnimatedBuilder(
+                animation: _panel,
+                builder: (context, icono) => IconButton(
+                  icon: icono!,
+                  isSelected: _panel.isForwardOrCompleted,
+                  tooltip: 'Ajustes',
+                  onPressed: _alternarPanel,
+                ),
+                child: const IconoAjustes(),
+              ),
+              const SizedBox(width: 4),
+            ],
           ),
-          const SizedBox(width: 4),
-        ],
+        ),
       ),
       body: ClipRect(
         child: AnimatedBuilder(
@@ -464,16 +491,20 @@ class _ReproductorScreenState extends State<ReproductorScreen>
           ),
         ),
       ),
-      bottomNavigationBar: ValueListenableBuilder(
-        valueListenable: _reproductor.estado,
-        builder: (context, estado, _) => BarraReproduccion(
-          etiqueta: etiqueta,
-          estado: estado,
-          preparando: _preparando,
-          alAnterior: _indice > 0 ? () => _avanzar(-1) : null,
-          alSiguiente: _indice < _himnos.length - 1 ? () => _avanzar(1) : null,
-          alReproducir: _reproducirOPausar,
-          alDetener: _reproductor.detener,
+      bottomNavigationBar: _cierraElPanel(
+        ValueListenableBuilder(
+          valueListenable: _reproductor.estado,
+          builder: (context, estado, _) => BarraReproduccion(
+            etiqueta: etiqueta,
+            estado: estado,
+            preparando: _preparando,
+            alAnterior: _indice > 0 ? () => _avanzar(-1) : null,
+            alSiguiente: _indice < _himnos.length - 1
+                ? () => _avanzar(1)
+                : null,
+            alReproducir: _reproducirOPausar,
+            alDetener: _reproductor.detener,
+          ),
         ),
       ),
     );

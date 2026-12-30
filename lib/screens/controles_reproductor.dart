@@ -65,6 +65,9 @@ class ControlesReproductor extends StatelessWidget {
             _Grupo(
               icono: Icons.speed,
               titulo: 'Tempo',
+              alRestablecer: estado.cambiado(GrupoAjustes.tempo)
+                  ? () => reproductor.restablecer(GrupoAjustes.tempo)
+                  : null,
               children: [
                 _MenosMas(
                   valor: estado.tempo,
@@ -103,6 +106,9 @@ class ControlesReproductor extends StatelessWidget {
             _Grupo(
               icono: Icons.volume_up_outlined,
               titulo: 'Sonido',
+              alRestablecer: estado.cambiado(GrupoAjustes.sonido)
+                  ? () => reproductor.restablecer(GrupoAjustes.sonido)
+                  : null,
               children: [
                 const _Nombre('Voces'),
                 Wrap(
@@ -139,6 +145,9 @@ class ControlesReproductor extends StatelessWidget {
             _Grupo(
               icono: Icons.repeat,
               titulo: 'Qué se toca',
+              alRestablecer: detenido && estado.cambiado(GrupoAjustes.queSeToca)
+                  ? () => reproductor.restablecer(GrupoAjustes.queSeToca)
+                  : null,
               children: [
                 _Interruptor(
                   nombre: 'Introducción',
@@ -174,6 +183,9 @@ class ControlesReproductor extends StatelessWidget {
             _Grupo(
               icono: Icons.music_note_outlined,
               titulo: 'Partitura',
+              alRestablecer: estado.cambiado(GrupoAjustes.partitura)
+                  ? () => reproductor.restablecer(GrupoAjustes.partitura)
+                  : null,
               children: [
                 _Interruptor(
                   nombre: 'Ver letra',
@@ -206,11 +218,15 @@ class ControlesReproductor extends StatelessWidget {
 class _Grupo extends StatelessWidget {
   final IconData icono;
   final String titulo;
+
+  /// Null si ya está todo en sus valores de siempre.
+  final VoidCallback? alRestablecer;
   final List<Widget> children;
 
   const _Grupo({
     required this.icono,
     required this.titulo,
+    required this.alRestablecer,
     required this.children,
   });
 
@@ -218,7 +234,7 @@ class _Grupo extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData tema = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
       decoration: BoxDecoration(
         color: tema.colorScheme.surfaceContainerLowest,
         border: Border.all(color: tema.colorScheme.outlineVariant),
@@ -232,11 +248,32 @@ class _Grupo extends StatelessWidget {
             spacing: 8,
             children: [
               Icon(icono, size: 20, color: tema.colorScheme.primary),
-              Text(
-                titulo,
-                style: tema.textTheme.titleSmall?.copyWith(
+              Expanded(
+                child: Text(
+                  titulo,
+                  style: tema.textTheme.titleSmall?.copyWith(
+                    color: tema.colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Transform.translate(
+                offset: const Offset(8, 0),
+                child: IconButton(
+                  icon: const Icon(Icons.restart_alt),
+                  iconSize: 20,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 36,
+                    height: 36,
+                  ),
+                  style: const ButtonStyle(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.standard,
+                  ),
                   color: tema.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
+                  tooltip: 'Restablecer',
+                  onPressed: alRestablecer,
                 ),
               ),
             ],

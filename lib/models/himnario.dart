@@ -74,6 +74,10 @@ class Himnario {
   /// y la primera hoja de cada himno.
   final bool reproducible;
 
+  /// El último que se puede escuchar, si a los siguientes todavía les falta su
+  /// partitura.
+  final int? ultimoReproducible;
+
   /// A qué altura empieza, en anchos de hoja, cada himno que no empieza arriba
   /// de su hoja porque la comparte con el anterior.
   final Map<int, double> inicios;
@@ -92,6 +96,7 @@ class Himnario {
     this.afinacion = Afinacion.enDo,
     this.fondoPortada,
     this.reproducible = false,
+    this.ultimoReproducible,
     this.inicios = const {},
     this.titulosLargos = const {},
   });
@@ -104,6 +109,9 @@ class Himnario {
       'assets/himnarios/${id.split('_').first}/mya/';
 
   String rutaPartitura(int numero) => '$carpetaPartituras$numero.mya';
+
+  bool sePuedeEscuchar(int numero) =>
+      reproducible && numero <= (ultimoReproducible ?? numero);
 
   String get portada => '${carpeta}portada.webp';
 
@@ -126,6 +134,11 @@ class Himnario {
 
   late final List<Himno> himnosPorNumero = [...himnos]
     ..sort((a, b) => a.numero.compareTo(b.numero));
+
+  late final List<Himno> himnosReproducibles = [
+    for (final Himno himno in himnosPorNumero)
+      if (sePuedeEscuchar(himno.numero)) himno,
+  ];
 
   late final List<Himno> himnosPorNombre = [...himnos]
     ..sort((a, b) => a.claveOrden.compareTo(b.claveOrden));

@@ -6,33 +6,33 @@
 .reproductor .mesa { width: 100%; height: 100%; overflow: hidden auto; touch-action: pan-y; scrollbar-width: none; }
 .reproductor .mesa::-webkit-scrollbar { display: none; } /* la rueda y el dedo la mueven; una barra le quitaría ancho a la hoja */
 .reproductor .hoja { position: relative; margin: 0 auto; padding: 8px; background: #fff; overflow: hidden; }
-.reproductor .cuadroMetronomo {
-  position: absolute; left: 16px; top: 16px; z-index: 20; width: 132px; padding: 8px 8px 10px;
-  background: rgba(255, 255, 255, .95); border: 1px solid #c9c4ba; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+.cuadroMetronomo, .cuadroMetronomo * { box-sizing: border-box; }
+.cuadroMetronomo {
+  position: fixed; z-index: 20; width: 132px; font-family: system-ui, sans-serif; color: #222; padding: 8px 8px 10px;
+  background: #f2f3fa; border: 1px solid #c9c4ba; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
   text-align: center; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transform-origin: 0 0;
 }
-.reproductor .tamanoDelCuadro {
+.cuadroMetronomo .tamanoDelCuadro {
   position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; cursor: nwse-resize; touch-action: none;
   background: linear-gradient(135deg, transparent 50%, #8d877b 50% 56%, transparent 56% 68%, #8d877b 68% 74%, transparent 74%) right 4px bottom 4px / 14px 14px no-repeat;
 }
-.reproductor .cerrarCuadro {
+.cuadroMetronomo .cerrarCuadro {
   position: absolute; top: 0; right: 0; width: 36px; height: 36px; padding: 9px; border: 0; border-radius: 50%;
   background: none; color: #555; cursor: pointer; touch-action: manipulation;
 }
-.reproductor .cerrarCuadro:hover { color: #000; background: rgba(0, 0, 0, .08); }
-.reproductor .cuadroMetronomo[hidden] { display: none; }
-.reproductor .cuadroMetronomo.moviendo { cursor: grabbing; box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
-.reproductor .cuadroMetronomo.entrada { background: #eeebe4; } /* en espera: detenido y en el compás que solo se cuenta */
-.reproductor .cuadroMetronomo.arranque { background: #afff9d; } /* el pulso en que empieza la melodía */
-.reproductor .cuadroMetronomo.arranqueDeIntroduccion { background: #ffff9e; }
-.reproductor .cuadroMetronomo svg { display: block; width: 100%; pointer-events: none; }
-.reproductor .pendulo { transform-origin: 60px 92px; }
-.reproductor .numeroDePulso { height: 40px; font-size: 34px; font-weight: 700; line-height: 40px; font-variant-numeric: tabular-nums; color: #2f6f4f; }
-.reproductor .numeroDePulso.fuerte { color: #d90000; }
-.reproductor .puntosDePulso { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 4px; }
-.reproductor .puntosDePulso i { width: 12px; height: 12px; border: 2px solid #2f6f4f; border-radius: 50%; }
-.reproductor .puntosDePulso i:first-child { border-color: #d90000; }
-.reproductor .puntosDePulso i.activo { background: #2f6f4f; }
-.reproductor .puntosDePulso i.activo:first-child { background: #d90000; }
+.cuadroMetronomo .cerrarCuadro:hover { color: #000; background: rgba(0, 0, 0, .08); }
+.cuadroMetronomo[hidden] { display: none; }
+.cuadroMetronomo.moviendo { cursor: grabbing; box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+.cuadroMetronomo.arranque { background: #afff9d; } /* el pulso en que empieza la melodía */
+.cuadroMetronomo.arranqueDeIntroduccion { background: #ffff9e; }
+.cuadroMetronomo svg { display: block; width: 100%; pointer-events: none; }
+.cuadroMetronomo .pendulo { transform-origin: 60px 92px; }
+.cuadroMetronomo .numeroDePulso { height: 40px; font-size: 34px; font-weight: 700; line-height: 40px; font-variant-numeric: tabular-nums; color: #2f6f4f; }
+.cuadroMetronomo .numeroDePulso.fuerte { color: #d90000; }
+.cuadroMetronomo .puntosDePulso { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 4px; }
+.cuadroMetronomo .puntosDePulso i { width: 12px; height: 12px; border: 2px solid #2f6f4f; border-radius: 50%; }
+.cuadroMetronomo .puntosDePulso i:first-child { border-color: #d90000; }
+.cuadroMetronomo .puntosDePulso i.activo { background: #2f6f4f; }
+.cuadroMetronomo .puntosDePulso i.activo:first-child { background: #d90000; }
 .reproductor .hoja .osmd-title text, .reproductor .hoja .osmd-composer text { font-weight: 700; }
 .marca-introduccion { fill: #f57c00; stroke: #f57c00; stroke-width: 2px; }

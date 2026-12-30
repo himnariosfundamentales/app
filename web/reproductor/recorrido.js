@@ -15,11 +15,24 @@ export function leerMarcas(xml) {
       alPrincipio: hay('sound[dacapo="yes"]'),
       coda: [...compas.querySelectorAll("words")].some((palabras) => /^\s*coda\b/i.test(palabras.textContent)),
       estrofas: new Set([...compas.querySelectorAll("lyric")].map((letra) => letra.getAttribute("number"))).size,
+      dobleBarra: hay('barline[location="right"] > bar-style') && compas.querySelector('barline[location="right"] > bar-style').textContent === "light-light",
+      soloAmen: esSoloAmen(compas),
       empieza: [...compas.querySelectorAll("lyric > text")].some((texto) => /^\s*1\s*\./.test(texto.textContent)),
     };
     if (hay('ending[type="stop"], ending[type="discontinue"]')) final = null;
     return marca;
   });
+}
+
+// "A" o "mén" y ninguna otra palabra.
+function esSoloAmen(compas) {
+  const silabas = [...compas.querySelectorAll("lyric > text")]
+    .map((texto) => texto.textContent.normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase());
+  return silabas.length > 0 && silabas.every((silaba) => ["a", "men", "amen"].includes(silaba));
+}
+// El primer compás del "Amén" que va aparte, después de una doble barra; -1 si no hay.
+function dondeEmpiezaElAmen() {
+  return marcas.findIndex((m, i) => i > 0 && marcas[i - 1].dobleBarra && marcas.slice(i).every((siguiente) => siguiente.soloAmen));
 }
 
 // Los tramos de una estrofa: [[primer compás, último compás], ...]
@@ -29,7 +42,10 @@ export function tramosDeEstrofa(numero, cuantas) {
   const alPrincipio = marcas.findIndex((m) => m.alPrincipio);
   if (alPrincipio >= 0) return conRegreso(alPrincipio, numero, cuantas);
   const cierra = marcas.findIndex((m) => m.cierra);
-  if (cierra < 0) return [[0, fin]];
+  if (cierra < 0) {
+    const amen = dondeEmpiezaElAmen(); // se canta solo al terminar el himno
+    return [[0, esUltima || amen < 0 ? fin : amen - 1]];
+  }
   const abre = marcas.findLastIndex((m, i) => m.abre && i <= cierra);
   const primerFinal = marcas.findIndex((m) => m.final);
   const segundaVuelta = (desde) => primerFinal < 0 ? [[desde, fin]] : [[desde, primerFinal - 1], [cierra + 1, fin]];
