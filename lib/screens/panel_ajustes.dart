@@ -47,6 +47,25 @@ class PanelAjustes extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
+                      ValueListenableBuilder(
+                        valueListenable: reproductor.estado,
+                        builder: (context, estado, _) {
+                          final List<GrupoAjustes> cambiados = GrupoAjustes
+                              .values
+                              .where(estado.sePuedeRestablecer)
+                              .toList();
+                          return IconButton(
+                            icon: const Icon(Icons.restart_alt),
+                            color: colores.primary,
+                            tooltip: 'Restablecer todo',
+                            onPressed: cambiados.isEmpty
+                                ? null
+                                : () => cambiados.forEach(
+                                    reproductor.restablecer,
+                                  ),
+                          );
+                        },
+                      ),
                       IconButton(
                         icon: const Icon(Icons.close),
                         tooltip: 'Cerrar los ajustes',

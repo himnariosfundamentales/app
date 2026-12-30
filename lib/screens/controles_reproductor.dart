@@ -41,6 +41,8 @@ class ControlesReproductor extends StatelessWidget {
   static const int _tempoMinimo = 30;
   static const int _tempoMaximo = 300;
   static const int _maximoEstrofas = 20;
+  static const int _tamanoMinimo = 60;
+  static const int _tamanoMaximo = 200;
 
   final ReproductorService reproductor;
   final ValueChanged<bool> alAbrirMenu;
@@ -58,6 +60,10 @@ class ControlesReproductor extends StatelessWidget {
       builder: (context, estado, _) {
         final bool detenido = estado.reproduccion == Reproduccion.detenido;
         void ponerTempo(int tempo) => reproductor.elegir('tempo', tempo.toJS);
+        VoidCallback? restablecer(GrupoAjustes grupo) =>
+            estado.sePuedeRestablecer(grupo)
+            ? () => reproductor.restablecer(grupo)
+            : null;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
@@ -65,9 +71,7 @@ class ControlesReproductor extends StatelessWidget {
             _Grupo(
               icono: Icons.speed,
               titulo: 'Tempo',
-              alRestablecer: estado.cambiado(GrupoAjustes.tempo)
-                  ? () => reproductor.restablecer(GrupoAjustes.tempo)
-                  : null,
+              alRestablecer: restablecer(GrupoAjustes.tempo),
               children: [
                 _MenosMas(
                   valor: estado.tempo,
@@ -106,9 +110,7 @@ class ControlesReproductor extends StatelessWidget {
             _Grupo(
               icono: Icons.volume_up_outlined,
               titulo: 'Sonido',
-              alRestablecer: estado.cambiado(GrupoAjustes.sonido)
-                  ? () => reproductor.restablecer(GrupoAjustes.sonido)
-                  : null,
+              alRestablecer: restablecer(GrupoAjustes.sonido),
               children: [
                 const _Nombre('Voces'),
                 Wrap(
@@ -145,9 +147,7 @@ class ControlesReproductor extends StatelessWidget {
             _Grupo(
               icono: Icons.repeat,
               titulo: 'Qué se toca',
-              alRestablecer: detenido && estado.cambiado(GrupoAjustes.queSeToca)
-                  ? () => reproductor.restablecer(GrupoAjustes.queSeToca)
-                  : null,
+              alRestablecer: restablecer(GrupoAjustes.queSeToca),
               children: [
                 _Interruptor(
                   nombre: 'Introducción',
@@ -183,15 +183,42 @@ class ControlesReproductor extends StatelessWidget {
             _Grupo(
               icono: Icons.music_note_outlined,
               titulo: 'Partitura',
-              alRestablecer: estado.cambiado(GrupoAjustes.partitura)
-                  ? () => reproductor.restablecer(GrupoAjustes.partitura)
-                  : null,
+              alRestablecer: restablecer(GrupoAjustes.partitura),
               children: [
+                _Interruptor(
+                  nombre: 'Ver como en el libro',
+                  activo: estado.libro,
+                  alCambiar: (valor) => reproductor.elegir('libro', valor.toJS),
+                ),
                 _Interruptor(
                   nombre: 'Ver letra',
                   activo: estado.letra,
                   alCambiar: (valor) => reproductor.elegir('letra', valor.toJS),
                 ),
+                // En el libro, las notas crecen con la hoja.
+                if (!estado.libro)
+                  Row(
+                    children: [
+                      const Expanded(child: Text('Tamaño de las notas')),
+                      _MenosMas(
+                        valor: estado.tamano,
+                        minimo: _tamanoMinimo,
+                        maximo: _tamanoMaximo,
+                        paso: 10,
+                        ayudaMenos: 'Más chicas',
+                        ayudaMas: 'Más grandes',
+                        alCambiar: (tamano) =>
+                            reproductor.elegir('tamano', tamano.toJS),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            _Grupo(
+              icono: Icons.swap_vert,
+              titulo: 'Transposición',
+              alRestablecer: restablecer(GrupoAjustes.transposicion),
+              children: [
                 const _Nombre('Escrita en'),
                 _Opciones<String>(
                   opciones: _afinaciones,
@@ -472,6 +499,7 @@ class _MenosMas extends StatefulWidget {
   final int valor;
   final int minimo;
   final int maximo;
+  final int paso;
   final String ayudaMenos;
   final String ayudaMas;
   final bool grande;
@@ -484,6 +512,7 @@ class _MenosMas extends StatefulWidget {
     required this.ayudaMenos,
     required this.ayudaMas,
     required this.alCambiar,
+    this.paso = 1,
     this.grande = false,
   });
 
@@ -557,7 +586,7 @@ class _MenosMasState extends State<_MenosMas> {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: widget.grande ? MainAxisSize.max : MainAxisSize.min,
       children: [
-        _boton(Icons.remove, widget.ayudaMenos, -1),
+        _boton(Icons.remove, widget.ayudaMenos, -widget.paso),
         SizedBox(
           width: widget.grande ? 96 : 40,
           child: Text(
@@ -566,7 +595,7 @@ class _MenosMasState extends State<_MenosMas> {
             style: estilo?.copyWith(fontWeight: FontWeight.bold),
           ),
         ),
-        _boton(Icons.add, widget.ayudaMas, 1),
+        _boton(Icons.add, widget.ayudaMas, widget.paso),
       ],
     );
   }

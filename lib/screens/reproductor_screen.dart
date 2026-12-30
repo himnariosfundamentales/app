@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:web/web.dart' as web;
 
 import '../models/himnario.dart';
@@ -46,7 +45,7 @@ class _ReproductorScreenState extends State<ReproductorScreen>
   web.HTMLElement? _elemento;
   bool _montado = false;
   bool _preparando = false; // se tocó reproducir y faltan los sonidos
-  double? _fraccionAncho;
+  double? _fraccionAncho = BarraAncho.anchoHoja;
 
   // El panel de ajustes: 0 cerrado, 1 abierto.
   late final AnimationController _panel = AnimationController(
@@ -65,10 +64,6 @@ class _ReproductorScreenState extends State<ReproductorScreen>
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_alTecla);
-    SharedPreferences.getInstance().then((prefs) {
-      if (!mounted) return;
-      setState(() => _fraccionAncho = prefs.getDouble(BarraAncho.keyAnchoHoja));
-    });
   }
 
   // Al girar el celular cambia si el panel tapa la hoja.
@@ -191,13 +186,6 @@ class _ReproductorScreenState extends State<ReproductorScreen>
     }
   }
 
-  Future<void> _guardarAncho() async {
-    final double? fraccion = _fraccionAncho;
-    if (fraccion == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(BarraAncho.keyAnchoHoja, fraccion);
-  }
-
   Widget _construirHoja() {
     return LayoutBuilder(
       builder: (context, restricciones) {
@@ -265,12 +253,20 @@ class _ReproductorScreenState extends State<ReproductorScreen>
                   bottom: 0,
                   width: BarraAncho.anchoToque,
                   child: BarraAncho(
-                    onArrastre: (dx) => setState(
-                      () => _fraccionAncho =
-                          (ancho + lado * dx * 2).clamp(minimo, vista.width) /
-                          vista.width,
-                    ),
-                    onFin: _guardarAncho,
+                    // Desde el ancho de este momento y no el que se dibujó:
+                    // entre un cuadro y otro llegan varios movimientos.
+                    onArrastre: (dx) => setState(() {
+                      final double actual =
+                          (_fraccionAncho ?? ancho / vista.width) * vista.width;
+                      _fraccionAncho =
+                          (actual + lado * dx * 2).clamp(minimo, vista.width) /
+                          vista.width;
+                    }),
+                    onInicio: () => _reproductor.ensanchar(true),
+                    onFin: () {
+                      _reproductor.ensanchar(false);
+                      BarraAncho.anchoHoja = _fraccionAncho;
+                    },
                   ),
                 ),
             Positioned.fill(

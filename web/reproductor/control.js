@@ -16,6 +16,7 @@ import {
 } from "./metronomo.js";
 import { aTicks, dibujo, transporte } from "./tiempo.js";
 import { descifrar } from "./cifrado.js";
+import { ponerFoto, quitarFoto } from "./foto.js";
 import { leerMarcas, tramosDeEstrofa } from "./recorrido.js";
 
 let raiz = null; // lo que ocupa el reproductor en la pantalla: la hoja, que se desplaza
@@ -72,6 +73,8 @@ export function desmontar() {
   raiz.replaceChildren();
   partituraXml = "";
   raiz = hoja = vigia = null;
+  ensanchando = false;
+  quitarFoto();
 }
 
 // La hoja mide al menos el alto de una página del himnario.
@@ -93,24 +96,50 @@ export { apartarCuadro as ponerAjustes } from "./metronomo.js";
 // Con un menú de la app encima, los toques son para él.
 export function dejarTocar(si) { raiz?.style.setProperty("pointer-events", si ? "" : "none"); }
 
-// Mientras se ensancha, el dibujo se estira; al soltar se dibuja otra vez a su tamaño.
+// Mientras se ensancha, el dibujo del libro se estira como si fuera una imagen y el otro se queda al centro; al soltar la barra
+// se dibuja otra vez, a su tamaño o con los compases que ya quepan.
 let anchoDibujado = 0;
+let ensanchando = false;
+export function ensanchar(si) {
+  ensanchando = si;
+  if (!hoja) return;
+  hoja.classList.toggle("ensanchando", si);
+  const dibujado = hoja.firstElementChild;
+  if (dibujado) dibujado.style.width = si && anchoDibujado ? anchoDibujado + "px" : ""; // que no se acomode en cada paso
+  clearTimeout(esperaRedibujo);
+  if (si) {
+    if (opciones.libro) ponerFoto(dibujado?.querySelector("svg"));
+  } else {
+    quitarFoto();
+    esperaRedibujo = setTimeout(redibujarAlAncho, 50);
+  }
+}
 let esperaRedibujo;
 function alCambiarTamano() {
   acomodarCuadro();
   const dibujado = hoja.firstElementChild;
   if (!dibujado || !anchoDibujado || hoja.clientWidth === anchoDibujado) return;
-  dibujado.style.transform = `scale(${hoja.clientWidth / anchoDibujado})`;
+  dibujado.style.transform = opciones.libro
+    ? `scale(${hoja.clientWidth / anchoDibujado})` : `translateX(${(hoja.clientWidth - anchoDibujado) / 2}px)`;
   dibujado.style.transformOrigin = "0 0";
   clearTimeout(esperaRedibujo);
-  esperaRedibujo = setTimeout(redibujarAlAncho, 200);
+  if (!ensanchando) esperaRedibujo = setTimeout(redibujarAlAncho, 200);
 }
 function redibujarAlAncho() {
-  if (trabajo.redibujando || !osmd?.IsReadyToRender()) return;
-  dibujar();
-  alTerminarDeDibujar();
+  if (!hoja || hoja.clientWidth === anchoDibujado || trabajo.redibujando || !osmd?.IsReadyToRender()) return;
+  if (opciones.libro) {
+    dibujar();
+    alTerminarDeDibujar();
+    return;
+  }
+  const mesa = hoja.parentElement;
+  const altura = mesa.scrollTop / mesa.scrollHeight;
+  dibujarTodo();
+  reponerCursor();
+  if (trabajo.reproduciendo === "detenido") mesa.scrollTop = altura * mesa.scrollHeight;
 }
 function alTerminarDeDibujar() {
+  quitarFoto();
   anchoDibujado = hoja.clientWidth;
   if (hoja.firstElementChild) hoja.firstElementChild.style.transform = "";
 }
@@ -228,7 +257,7 @@ export function elegir(nombre, valor) {
   } else if (nombre === "tempo") ponerTempo(valor);
   else {
     opciones[nombre] = valor;
-    if (["afinacion", "octava", "letra"].includes(nombre)) cambiarTransporte();
+    if (["afinacion", "octava", "letra", "libro", "tamano"].includes(nombre)) cambiarTransporte();
     if (nombre === "instrumento") cambiarInstrumento().then(() => avisar());
     if (["metronomo", "metronomoVisible"].includes(nombre)) mostrarCuadro();
     if (nombre === "introduccion" && himno.pasos.length) pintarCursor(colorInicial());
@@ -260,7 +289,7 @@ export function restablecer(grupo) {
     if (faltanVoces && partituraPorVoces) mostrarVoces();
     if (opciones.canto) prepararCoro();
     cambiarInstrumento().then(() => avisar());
-  } else if (grupo === "partitura") cambiarTransporte();
+  } else if (grupo === "partitura" || grupo === "transposicion") cambiarTransporte();
   else if (himno.pasos.length) pintarCursor(colorInicial());
   avisar();
 }

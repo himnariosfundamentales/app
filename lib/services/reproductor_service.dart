@@ -26,6 +26,7 @@ extension type _Motor(JSObject _) implements JSObject {
   external JSPromise reproducirOPausar();
   external void detener(bool cortarSonido);
   external void ponerAncho(double pixeles, double aspecto);
+  external void ensanchar(bool si);
   external bool recorrer(int direccion);
   external void dejarTocar(bool si);
 }
@@ -34,7 +35,7 @@ enum Reproduccion { detenido, sonando, pausa }
 
 /// Los grupos de los ajustes, con los nombres de `deFabrica` en
 /// web/reproductor/estado.js.
-enum GrupoAjustes { tempo, sonido, queSeToca, partitura }
+enum GrupoAjustes { tempo, sonido, queSeToca, partitura, transposicion }
 
 enum ErrorReproductor {
   sinPartitura('Este himno todavía no se puede escuchar'),
@@ -111,11 +112,19 @@ class EstadoReproductor {
   String get afinacion => _opciones['afinacion'] ?? '0';
   String get instrumento => _opciones['instrumento'] ?? 'piano';
   bool get introduccion => _opciones['introduccion'] ?? false;
+  bool get libro => _opciones['libro'] ?? false;
+  int get tamano => (_opciones['tamano'] as num?)?.round() ?? 100;
   bool get letra => _opciones['letra'] ?? true;
   bool get canto => _opciones['canto'] ?? true;
   bool get metronomo => _opciones['metronomo'] ?? false;
   bool get metronomoVisible => _opciones['metronomoVisible'] ?? false;
-  bool cambiado(GrupoAjustes grupo) => _cambiados.contains(grupo.name);
+
+  /// Si hay algo que restablecer en ese grupo. Lo que se toca no se cambia
+  /// mientras suena.
+  bool sePuedeRestablecer(GrupoAjustes grupo) =>
+      _cambiados.contains(grupo.name) &&
+      (grupo != GrupoAjustes.queSeToca ||
+          reproduccion == Reproduccion.detenido);
   bool vozActiva(String voz) => _opciones['voces']?[voz] ?? true;
 }
 
@@ -205,6 +214,10 @@ class ReproductorService {
     _ancho = (ancho, aspecto);
     _motor?.ponerAncho(ancho, aspecto);
   }
+
+  /// Mientras se arrastra la barra del ancho, la partitura solo se estira; al
+  /// soltarla se dibuja a su tamaño.
+  void ensanchar(bool si) => _motor?.ensanchar(si);
 
   bool recorrer(int direccion) => _motor?.recorrer(direccion) ?? false;
 

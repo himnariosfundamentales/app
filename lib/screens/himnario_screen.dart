@@ -3,6 +3,7 @@ import '../data/catalogo.dart';
 import '../models/himnario.dart';
 import '../models/himno.dart';
 import '../services/terminos_service.dart';
+import 'barra_ancho.dart';
 import 'descarga_ui.dart';
 import 'resultado_busqueda.dart';
 import 'visor_screen.dart';
@@ -58,6 +59,7 @@ class _HimnarioScreenState extends State<HimnarioScreen> {
       if (!aceptado) return;
     }
     if (!mounted) return;
+    BarraAncho.anchoHoja = null;
     await Navigator.push(
       context,
       MaterialPageRoute(

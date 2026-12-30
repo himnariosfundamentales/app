@@ -95,7 +95,7 @@ class _VisorScreenState extends State<VisorScreen> {
   // En horizontal, fracción del ancho de la pantalla que ocupa la hoja. Null
   // hasta que el usuario la ajusta con las barras: la hoja se ajusta a lo alto
   // y se ve completa.
-  double? _fraccionAncho;
+  double? _fraccionAncho = BarraAncho.anchoHoja;
   // Lo mismo para las dos hojas del modo libro, aparte de la hoja sola y sin
   // guardarse: al cambiar de página o de modo vuelven a verse completas.
   double? _fraccionAnchoLibro;
@@ -116,7 +116,6 @@ class _VisorScreenState extends State<VisorScreen> {
     SharedPreferences.getInstance().then((prefs) {
       if (!mounted) return;
       setState(() {
-        _fraccionAncho = prefs.getDouble(BarraAncho.keyAnchoHoja);
         _multipagina = prefs.getBool(_keyMultipagina) ?? false;
       });
       _cargarImagenes();
@@ -198,11 +197,8 @@ class _VisorScreenState extends State<VisorScreen> {
     });
   }
 
-  Future<void> _guardarAncho() async {
-    final double? fraccion = _fraccionAncho;
-    if (_enLibro || fraccion == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(BarraAncho.keyAnchoHoja, fraccion);
+  void _guardarAncho() {
+    if (!_enLibro) BarraAncho.anchoHoja = _fraccionAncho;
   }
 
   Future<void> _cambiarMultipagina(bool valor) async {
@@ -387,9 +383,7 @@ class _VisorScreenState extends State<VisorScreen> {
     if (!mounted) return;
     if (ultimo != himno) _abrirHimno(ultimo);
     // La hoja mide lo mismo en las dos pantallas: ahí también se ajusta.
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() => _fraccionAncho = prefs.getDouble(BarraAncho.keyAnchoHoja));
+    setState(() => _fraccionAncho = BarraAncho.anchoHoja);
   }
 
   void _reintentar() {

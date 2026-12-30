@@ -7,6 +7,8 @@ export const opciones = {
   voces: { S: true, A: true, T: true, B: true, C: true, M: true },
   introduccion: true,
   estrofas: 1,
+  libro: false, // si los sistemas son los del himnario impreso
+  tamano: 100, // de las notas, en %; en el libro lo da el ancho de la hoja
   letra: true,
   canto: true,
   metronomo: false, // si suena
@@ -18,7 +20,8 @@ export const deFabrica = {
   tempo: { tempo: 80, metronomo: opciones.metronomo, metronomoVisible: opciones.metronomoVisible },
   sonido: { voces: { ...opciones.voces }, instrumento: opciones.instrumento, canto: opciones.canto },
   queSeToca: { introduccion: true, estrofas: 1 },
-  partitura: { letra: opciones.letra, afinacion: "0", octava: 0 },
+  partitura: { libro: opciones.libro, tamano: opciones.tamano, letra: opciones.letra },
+  transposicion: { afinacion: "0", octava: 0 },
 };
 const gruposCambiados = () => Object.keys(deFabrica).filter((grupo) =>
   Object.entries(deFabrica[grupo]).some(([nombre, valor]) => JSON.stringify(opciones[nombre]) !== JSON.stringify(valor)));

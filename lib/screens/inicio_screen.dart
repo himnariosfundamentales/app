@@ -12,6 +12,7 @@ import '../services/red_web.dart';
 import '../services/terminos_service.dart';
 import '../services/version_app_service.dart';
 import 'ayuda_screen.dart';
+import 'barra_ancho.dart';
 import 'boton_reproducir.dart';
 import 'descarga_ui.dart';
 import 'himnario_screen.dart';
@@ -186,6 +187,7 @@ class _InicioScreenState extends State<InicioScreen> {
       if (!aceptado) return;
     }
     if (!mounted) return;
+    BarraAncho.anchoHoja = null;
     await Navigator.push(
       context,
       MaterialPageRoute(

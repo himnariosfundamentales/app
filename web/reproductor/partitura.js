@@ -1,7 +1,8 @@
-// Dibuja la partitura con OpenSheetMusicDisplay, lo más parecida posible a la hoja impresa.
+// Dibuja la partitura con OpenSheetMusicDisplay, como en la hoja impresa o acomodada al ancho de la pantalla.
 import { opciones } from "./estado.js";
 import { vocesDeLaPartitura, vozActiva } from "./voces.js";
 import { aplicarColorDelCursor } from "./cursor.js";
+import { ponerCortesDelLibro, repartirCompases } from "./sistemas.js";
 
 // Sin la llave que agrupa los dos pentagramas del piano.
 opensheetmusicdisplay.VexFlowMusicSystem.prototype.createInstrumentBracket = () => {};
@@ -22,6 +23,16 @@ function dibujarBarraInicial() {
   const abajo = this.bottom_stave.getYForLine(this.bottom_stave.getNumLines() - 1) + this.thickness;
   ctx.fillRect(this.top_stave.getX(), arriba, GROSOR_BARRA_INICIAL, abajo - arriba);
 }
+
+// La barra que partía un compás entre dos sistemas del libro sobra cuando sus mitades van juntas (ver sistemas.js).
+const SIN_BARRA = 7; // Barline.type.NONE de VexFlow
+const dibujarCompas = opensheetmusicdisplay.VexFlowMeasure.prototype.draw;
+opensheetmusicdisplay.VexFlowMeasure.prototype.draw = function (...resto) {
+  const compas = this.parentSourceMeasure;
+  const esUltimo = this.ParentStaffLine?.Measures.at(-1) === this;
+  if (compas?.sigueEnElOtro && !compas.endingBarStyleXml && !esUltimo) this.stave.setEndBarType(SIN_BARRA);
+  return dibujarCompas.apply(this, resto);
+};
 
 // Al quitar voces, las notas invisibles que llevan la letra no deben empujar los silencios fuera de su lugar.
 const hacerNota = opensheetmusicdisplay.VexFlowConverter.StaveNote;
@@ -88,7 +99,7 @@ export function soltarHoja() {
   hoja = null;
 }
 
-// La partitura se diseña a un ancho fijo y se escala a la ventana, así OSMD corta las líneas igual en cualquier pantalla.
+// Como en el libro, la partitura se diseña a un ancho fijo y se escala a la ventana, así OSMD corta las líneas igual en cualquier pantalla.
 let anchoDeDiseno = 1000;
 const zoomDeDiseno = () => hoja.clientWidth / anchoDeDiseno;
 export function dibujar() {
@@ -268,9 +279,28 @@ export function quitarCreditos() {
   }
 }
 
+// Las notas miden lo mismo sea cual sea el ancho de la hoja, y los compases se reparten en los sistemas que hagan falta.
+const NOTAS_EN_CELULAR = 0.62, NOTAS_EN_PANTALLA_GRANDE = 0.75;
+const ESPACIADOS_LIBRES = [[0.65, 1], [0.75, 1], [0.85, 1.2]];
+function dibujarAcomodada() {
+  const esCelular = Math.min(innerWidth, innerHeight) < 600;
+  anchoDeDiseno = hoja.clientWidth / ((esCelular ? NOTAS_EN_CELULAR : NOTAS_EN_PANTALLA_GRANDE) * opciones.tamano / 100);
+  osmd.EngravingRules.RenderLyrics = opciones.letra;
+  const seEncimaCon = (espaciado) => {
+    repartirCompases(osmd, () => cabeCon(espaciado));
+    return opciones.letra && seTocanSilabas();
+  };
+  // Si un compás no cabe ni solo en su sistema, las notas se achican un poco.
+  for (let veces = 0; ESPACIADOS_LIBRES.every(seEncimaCon) && veces < 5; veces++) anchoDeDiseno *= 1.07;
+  dibujar();
+}
+
 // Transporta solo lo escrito, para instrumentos en Si♭, Fa o Mi♭ y por octavas; el sonido sigue en el tono original.
 export function dibujarTransportada() {
   osmd.Sheet.Transpose = (Number(opciones.afinacion) || 0) + opciones.octava;
-  dibujarComoMuseScore();
+  if (opciones.libro) {
+    ponerCortesDelLibro(osmd.Sheet.SourceMeasures);
+    dibujarComoMuseScore();
+  } else dibujarAcomodada();
 }
 export const tituloActual = () => osmd?.Sheet?.TitleString || "";
