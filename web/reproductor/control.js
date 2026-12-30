@@ -10,7 +10,7 @@ import {
 } from "./partitura.js";
 import { COLOR_DE_INTRODUCCION, colorDeEstrofa, moverCursor, olvidarPosicion, pintarCursor, reponerCursor } from "./cursor.js";
 import { cuentaDeEntrada, duracionActiva, himno, leerHimno, pulsosDeEnlace, pulsosDelCompas } from "./lectura.js";
-import { cambiarInstrumento, clic, CLICS, coro, instrumento, prepararCoro } from "./sonidos.js";
+import { cambiarInstrumento, clic, CLICS, coro, instrumento, prepararCoro, ponerVolumen } from "./sonidos.js";
 import {
   acomodarCuadro, descansarMetronomo, mostrarCuadro, mostrarPulso, pintarCuadro, ponerMetronomo, quitarArranque, quitarMetronomo,
 } from "./metronomo.js";
@@ -258,6 +258,7 @@ export function elegir(nombre, valor) {
   else {
     opciones[nombre] = valor;
     if (["afinacion", "octava", "letra", "libro", "tamano"].includes(nombre)) cambiarTransporte();
+    if (nombre === "volumen") ponerVolumen(valor);
     if (nombre === "instrumento") cambiarInstrumento().then(() => avisar());
     if (["metronomo", "metronomoVisible"].includes(nombre)) mostrarCuadro();
     if (nombre === "introduccion" && himno.pasos.length) pintarCursor(colorInicial());
@@ -271,7 +272,7 @@ export function elegir(nombre, valor) {
 
 // Cómo se escribe la partitura en el himnario abierto: en Si♭, en Fa...
 export function ponerAfinacion(afinacion, octava) {
-  Object.assign(deFabrica.partitura, { afinacion, octava });
+  Object.assign(deFabrica.transposicion, { afinacion, octava });
   Object.assign(opciones, { afinacion, octava });
   cambiarTransporte();
   avisar();
@@ -286,6 +287,7 @@ export function restablecer(grupo) {
     ponerTempo(opciones.tempo);
     mostrarCuadro();
   } else if (grupo === "sonido") {
+    ponerVolumen(opciones.volumen);
     if (faltanVoces && partituraPorVoces) mostrarVoces();
     if (opciones.canto) prepararCoro();
     cambiarInstrumento().then(() => avisar());

@@ -115,6 +115,7 @@ class EstadoReproductor {
   bool get libro => _opciones['libro'] ?? false;
   int get tamano => (_opciones['tamano'] as num?)?.round() ?? 100;
   bool get letra => _opciones['letra'] ?? true;
+  int get volumen => (_opciones['volumen'] as num?)?.round() ?? 100;
   bool get canto => _opciones['canto'] ?? true;
   bool get metronomo => _opciones['metronomo'] ?? false;
   bool get metronomoVisible => _opciones['metronomoVisible'] ?? false;

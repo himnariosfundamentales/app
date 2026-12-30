@@ -112,6 +112,27 @@ class ControlesReproductor extends StatelessWidget {
               titulo: 'Sonido',
               alRestablecer: restablecer(GrupoAjustes.sonido),
               children: [
+                Row(
+                  children: [
+                    const Text('Volumen'),
+                    Expanded(
+                      child: _Deslizador(
+                        valor: estado.volumen,
+                        minimo: 0,
+                        maximo: 100,
+                        alCambiar: (volumen) =>
+                            reproductor.elegir('volumen', volumen.toJS),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 30,
+                      child: Text(
+                        '${estado.volumen}',
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                  ],
+                ),
                 const _Nombre('Voces'),
                 Wrap(
                   spacing: 6,

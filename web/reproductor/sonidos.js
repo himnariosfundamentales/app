@@ -150,3 +150,8 @@ export const CLICS = {
   medio: { nota: "E6", fuerza: 0.6 },
   debil: { nota: "A5", fuerza: 0.45 },
 };
+
+// El oído no percibe el volumen en línea recta: al cuadrado, la mitad de la barra se oye como la mitad.
+export function ponerVolumen(volumen) {
+  Tone.getDestination().volume.linearRampTo(Tone.gainToDb((volumen / 100) ** 2), 0.05);
+}

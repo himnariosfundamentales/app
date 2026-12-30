@@ -3,6 +3,7 @@ export const opciones = {
   tempo: 80, // el del himno, al abrirlo
   afinacion: "0", // semitonos que se transporta lo escrito, o "claveDeDo"
   octava: 0, // también en semitonos: 12, 0 o -12
+  volumen: 100, // de todo lo que suena, de 0 a 100
   instrumento: "piano",
   voces: { S: true, A: true, T: true, B: true, C: true, M: true },
   introduccion: true,
@@ -18,7 +19,7 @@ export const opciones = {
 // Lo que se puede restablecer en cada grupo de los ajustes, y a qué valor. Al abrir un himno se anotan los suyos, y la afinación, la del himnario.
 export const deFabrica = {
   tempo: { tempo: 80, metronomo: opciones.metronomo, metronomoVisible: opciones.metronomoVisible },
-  sonido: { voces: { ...opciones.voces }, instrumento: opciones.instrumento, canto: opciones.canto },
+  sonido: { volumen: opciones.volumen, voces: { ...opciones.voces }, instrumento: opciones.instrumento, canto: opciones.canto },
   queSeToca: { introduccion: true, estrofas: 1 },
   partitura: { libro: opciones.libro, tamano: opciones.tamano, letra: opciones.letra },
   transposicion: { afinacion: "0", octava: 0 },
