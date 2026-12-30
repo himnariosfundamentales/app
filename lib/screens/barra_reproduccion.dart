@@ -66,7 +66,7 @@ class BarraReproduccion extends StatelessWidget {
               child: IconButton.filledTonal(
                 icon: Icon(
                   Icons.stop_rounded,
-                  color: detenido ? null : const Color(0xFFD90000),
+                  color: detenido ? null : const Color(0xFFE5483A),
                 ),
                 onPressed: detenido ? null : alDetener,
                 tooltip: 'Detener',

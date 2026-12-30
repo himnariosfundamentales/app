@@ -121,17 +121,23 @@ export async function cambiarInstrumento() {
 
 // Coro "aah" (Choir Aahs del soundfont MusyngKite) que canta las mismas voces que el piano; se carga al activarlo.
 export let coro = null;
+export let salidaDelCoro = null;
 export function prepararCoro() {
-  coro ??= new Tone.Sampler({
+  if (coro) return;
+  // Con cuatro voces juntas el "aah" suena áspero y le compite al piano: se le quita brillo y un poco del centro.
+  salidaDelCoro = new Tone.Filter({ type: "lowpass", frequency: 2400, rolloff: -12, Q: 0.5 }).toDestination();
+  const centro = new Tone.Filter({ type: "peaking", frequency: 900, Q: 0.8, gain: -4 }).connect(salidaDelCoro);
+  coro = new Tone.Sampler({
     urls: mapaDeMuestras(2, 6, ["C", "Eb", "Gb", "A"]),
     baseUrl: SONIDOS + "coro/",
-    release: 0.4,
-    volume: 6,
+    attack: 0.06,
+    release: 0.5,
+    volume: 4,
     onerror: () => {
       opciones.canto = false;
       estado("No se pudieron cargar los sonidos del coro");
     },
-  }).toDestination();
+  }).connect(centro);
 }
 
 // Clic del metrónomo: más agudo y fuerte en el primer pulso; en 6/8, 9/8 y 12/8 también se marca un poco cada grupo de tres.
