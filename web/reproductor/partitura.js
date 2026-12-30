@@ -280,7 +280,7 @@ export function quitarCreditos() {
 }
 
 // Las notas miden lo mismo sea cual sea el ancho de la hoja, y los compases se reparten en los sistemas que hagan falta.
-const NOTAS_EN_CELULAR = 0.62, NOTAS_EN_PANTALLA_GRANDE = 0.75;
+const NOTAS_EN_CELULAR = 0.713, NOTAS_EN_PANTALLA_GRANDE = 0.8625;
 const ESPACIADOS_LIBRES = [[0.65, 1], [0.75, 1], [0.85, 1.2]];
 function dibujarAcomodada() {
   const esCelular = Math.min(innerWidth, innerHeight) < 600;
